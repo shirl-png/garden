@@ -1,12 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My First Webpage</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Garden Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Hello, World!</h1>
-    <p>This is my first paragraph of text.</p>
+
+<header class="top">
+  <div class="bar"><a class="brand" href="#seeds">The Garden Store</a><button class="small" id="cartBtn">[ Basket <span id="count">0</span> ]</button></div>
+  <nav class="sub small"><a href="#seeds" class="on">[ Seeds ]</a><a href="#cream">[ Hand cream ]</a><a href="#visit">[ Visit ]</a></nav>
+</header>
+
+<section class="shelf" id="seeds" data-set="seed"></section>
+<section class="shelf" id="cream" data-set="cream"></section>
+
+<footer class="end" id="visit">
+  <h2>Made with care in NYC</h2>
+  <p>Proudly made in New York City, for the gardeners who make the city a little greener.</p>
+  <p>The Garden Store<br>125 Orchard Street<br>New York, NY 10002<br><a href="mailto:help@thegardenstore.com">help@thegardenstore.com</a></p>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"><button class="small" id="close">[ Close ]</button><div id="dBody"></div></aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="script.js" defer></script>
 </body>
 </html>
