@@ -122,3 +122,4 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";transiti
 .cs{position:absolute;left:50%;bottom:-18px;width:135%;height:38px;pointer-events:none;opacity:var(--cs,1);
  background:radial-gradient(closest-side,rgba(20,25,15,.36),rgba(20,25,15,.13) 62%,transparent)}
  a{color:var(--ink)}
+ .top,.top a,.top button{color:#1e4d2b}
