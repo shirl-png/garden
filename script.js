@@ -27,6 +27,7 @@ const DATA={
 };
 /* width / height of the front image for each shelf */
 const SPEC={seed:{r:980/1520},cream:{r:280/650}};
+
 let cart=0;
 /* ---- TUNING: change these to adjust the feel ---- */
 const SPINE_ANGLE=80;   // how far side packs turn away (deg)
@@ -102,7 +103,8 @@ class Shelf{
       const spine=b.T*Math.sin(rad)+b.W*Math.cos(rad);
       const x=s*(m*(b.W/2+spine/2+SPINE_GAP)+Math.max(ad-1,0)*(spine+SPINE_GAP));
       const rot=s*m*(SPINE_ANGLE-b.h*22);
-const rr=0,z=(1-m)*110-m*60+b.h*60+b.flip*130-Math.max(ad-1,0)*10-rr*900;      b.el.style.transform=`translate3d(${x}px,${rr*40}px,${z}px) rotateY(${rot}deg) scale(${1+b.flip*.05})`;
+      const rr=0,z=(1-m)*110-m*60+b.h*60+b.flip*130-Math.max(ad-1,0)*10-rr*900;
+      b.el.style.transform=`translate3d(${x}px,${rr*40}px,${z}px) rotateY(${rot}deg) scale(${1+b.flip*.05})`;
       b.box.style.transform=`rotateY(${b.flip*180}deg)`;
       b.el.style.setProperty("--br",1-m*.2+b.h*.12);
       b.el.style.visibility=ad>6||rr>.985||(this.hero&&i===0&&!landed)?"hidden":"visible";
@@ -142,13 +144,75 @@ function introTick(t,dt){
   ib.el.style.transform=`translate(${x}px,${y}px) perspective(2400px) translateZ(${z}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`;
   ib.box.style.transform=`rotateY(${ib.flip*180}deg)`;
   ib.el.style.setProperty("--cs",f);
+  fx.hero(cw/2+x,ch/2+y,sc,ry,dt,p);
 }
+
+/* ---- Seeds that spill out of the packet while it falls, then rest on the shelf floor ---- */
+const fx=(()=>{
+  const cv=$("#seedfx"),c=cv.getContext("2d"),S=[],reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const GRAVITY=1700,   // px/s² how fast seeds drop
+        RATE=70,        // max seeds per second while the packet moves
+        MAXSEEDS=240;   // pile size cap
+  let dpr=1,pcx=null,pcy=null,psy=null,acc=0;
+  const size=()=>{dpr=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr};
+  size();addEventListener("resize",size);
+  const R=(a,b)=>a+Math.random()*(b-a);
+  /* y of the shelf floor (where pack bottoms stand), in viewport px; follows the page scroll */
+  const floorY=()=>{const sh=shelves[0],st=sh.stage,sH=st.offsetHeight,s=2400/(2400-110);
+    return sh.el.offsetTop-scrollY+st.offsetTop+sH/2+(sH*.83-sH/2)*s};
+  function spawn(cx,cy,sc,ry,vx,vy){
+    const halfW=Hi*SPEC.seed.r*sc/2*Math.max(.3,Math.abs(Math.cos(ry*Math.PI/180)));
+    const side=R(-.85,.85);
+    S.push({x:cx+side*halfW,y:cy-Hi*sc/2+8*sc,vx:side*R(70,230)+R(-35,35)+vx*.4,vy:-R(60,240)+vy*.25,
+      a:R(0,6.28),sp:R(-9,9),ph:R(0,6.28),pf:R(5,11),sz:R(9,14)*Hi/600,off:R(6,44),b:0,st:0});
+    if(S.length>MAXSEEDS)S.splice(0,S.length-MAXSEEDS);
+  }
+  return{
+    /* called every frame by introTick with the packet's on-screen centre, scale and turn */
+    hero(cx,cy,sc,ry,dt,p){
+      if(psy===null){pcx=cx;psy=scrollY}
+      const vx=(cx-pcx)/dt,vs=(scrollY-psy)/dt;pcx=cx;psy=scrollY;
+      if(reduce||landed||p<.02||!(dt>0))return;
+      /* the page scrolling is the packet "dropping" toward the shelf: the faster the scroll, the more seeds shake loose */
+      acc+=clamp((Math.abs(vs)-150)/900,0,1)*RATE*(.5+.7*p)*dt;
+      while(acc>=1){acc--;spawn(cx,cy,sc,ry,vx,Math.abs(vs)*.5)}
+    },
+    draw(dt){
+      c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
+      if(!S.length)return;
+      c.setTransform(dpr,0,0,dpr,0,0);
+      const fl=floorY();
+      for(let i=S.length-1;i>=0;i--){const q=S[i];
+        if(q.st===0){
+          q.vy+=GRAVITY*dt;q.vx*=Math.exp(-1.1*dt);q.ph+=q.pf*dt;
+          q.x+=(q.vx+Math.sin(q.ph)*26)*dt;q.y+=q.vy*dt;q.a+=q.sp*dt;
+          if(q.y>=fl+q.off&&q.vy>0){
+            if(!q.b&&q.vy>220){q.y=fl+q.off;q.vy*=-.26;q.vx*=.55;q.sp*=.4;q.b=1}
+            else{q.st=1;q.sp=0}
+          }
+        }
+        if(q.st===1)q.y=fl+q.off;
+        if(q.y>innerHeight+80||q.y<-80){S.splice(i,1);continue}
+        const rest=q.st===1,sx=.45+.55*Math.abs(Math.cos(q.ph)),L=q.sz;
+        c.save();c.translate(q.x,q.y);
+        if(rest){c.fillStyle="rgba(20,25,15,.16)";c.beginPath();c.ellipse(.8,1.6,L*.52,L*.2,q.a,0,6.283);c.fill()}
+        if(rest){c.scale(1,.5);c.rotate(q.a)}else{c.rotate(q.a);c.scale(sx,1)}
+        if(!rest){c.save();c.rotate(-q.a);c.fillStyle="rgba(20,25,15,.22)";c.beginPath();c.ellipse(1.5,3,L*.5*sx,L*.34,q.a,0,6.283);c.fill();c.restore()}
+        c.fillStyle="#e2c47c";c.strokeStyle="rgba(92,64,22,.75)";c.lineWidth=1;
+        c.beginPath();c.ellipse(0,0,L*.5,L*.34,0,0,6.283);c.fill();c.stroke();
+        c.fillStyle="rgba(255,248,225,.65)";c.beginPath();c.ellipse(L*.08,-L*.1,L*.22,L*.09,0,0,6.283);c.fill();
+        c.fillStyle="rgba(110,76,28,.55)";c.beginPath();c.ellipse(-L*.34,0,L*.08,L*.08,0,0,6.283);c.fill();
+        c.restore();
+      }
+    }
+  };
+})();
 
 /* ---- Boot ---- */
 const shelves=[...document.querySelectorAll(".shelf")].map(e=>new Shelf(e));
 buildIntro();
 let last=performance.now();
-(function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;shelves.forEach(s=>s.tick(dt));introTick(now/1000,dt);requestAnimationFrame(frame)})(last);
+(function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;shelves.forEach(s=>s.tick(dt));introTick(now/1000,dt);fx.draw(dt);requestAnimationFrame(frame)})(last);
 addEventListener("resize",()=>{shelves.forEach(s=>{s.build();s.measure()});buildIntro()});
 document.fonts&&document.fonts.ready.then(()=>shelves.forEach(s=>s.measure()));
 
