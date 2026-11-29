@@ -103,8 +103,7 @@ class Shelf{
       const spine=b.T*Math.sin(rad)+b.W*Math.cos(rad);
       const x=s*(m*(b.W/2+spine/2+SPINE_GAP)+Math.max(ad-1,0)*(spine+SPINE_GAP));
       const rot=s*m*(SPINE_ANGLE-b.h*22);
-      const rr=this.hero&&i===0?0:1-ease(clamp(this.rv*(1+this.n*.05)-i*.05,0,1)),z=(1-m)*110-m*60+b.h*60+b.flip*130-Math.max(ad-1,0)*10-rr*900;
-      b.el.style.transform=`translate3d(${x}px,${rr*40}px,${z}px) rotateY(${rot}deg) scale(${1+b.flip*.05})`;
+const rr=0,z=(1-m)*110-m*60+b.h*60+b.flip*130-Math.max(ad-1,0)*10-rr*900;      b.el.style.transform=`translate3d(${x}px,${rr*40}px,${z}px) rotateY(${rot}deg) scale(${1+b.flip*.05})`;
       b.box.style.transform=`rotateY(${b.flip*180}deg)`;
       b.el.style.setProperty("--br",1-m*.2+b.h*.12);
       b.el.style.visibility=ad>6||rr>.985||(this.hero&&i===0&&!landed)?"hidden":"visible";
