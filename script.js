@@ -48,14 +48,14 @@ function buildBox(p,spec,H){
   el.innerHTML=`<div class="box" style="transform-origin:50% 50% ${-T/2}px">
     <img class="f" src="${p.front}" alt="${p.name} (${p.tag})" draggable="false">
     <img class="f" style="transform:translateZ(${-T}px) rotateY(180deg)" src="${p.back}" alt="" draggable="false">
-    ${side("l",p.sideL)}${side("r",p.sideR)}</div><div class="sh" style="height:${T}px"></div>`;
+    ${side("l",p.sideL)}${side("r",p.sideR)}</div><div class="sh" style="height:${T}px"></div><div class="cs" style="transform:translateX(-50%) translateZ(${-T/2}px)"></div>`;
   return{el,W,T,box:el.firstElementChild,fl:0,flip:0,h:0};
 }
 
 class Shelf{
   constructor(el){
     this.el=el;this.k=el.dataset.set;this.list=DATA[this.k];this.n=this.list.length;
-    this.pos=0;this.target=0;this.rv=0;this.rvT=0;this.hov=-1;this.cur=-1;this.moved=false;
+    this.hero=this.k==="seed";this.pos=0;this.target=0;this.rv=0;this.rvT=0;this.hov=-1;this.cur=-1;this.moved=false;
     el.innerHTML=`<div class="titles"></div><div class="stage"><div class="floor"></div><div class="items"></div>
       <div class="pills"><button data-a="d">+ Details +</button><button data-a="flip">+ Turn over +</button></div></div>
       <div class="foot"><span class="small"><span class="arrows"><button data-a="prev" aria-label="Previous">←</button><button data-a="next" aria-label="Next">→</button></span> <span class="curname"></span></span>
@@ -103,11 +103,11 @@ class Shelf{
       const spine=b.T*Math.sin(rad)+b.W*Math.cos(rad);
       const x=s*(m*(b.W/2+spine/2+SPINE_GAP)+Math.max(ad-1,0)*(spine+SPINE_GAP));
       const rot=s*m*(SPINE_ANGLE-b.h*22);
-      const rr=1-ease(clamp(this.rv*(1+this.n*.05)-i*.05,0,1)),z=(1-m)*110-m*60+b.h*60+b.flip*130-Math.max(ad-1,0)*10-rr*900;
+      const rr=this.hero&&i===0?0:1-ease(clamp(this.rv*(1+this.n*.05)-i*.05,0,1)),z=(1-m)*110-m*60+b.h*60+b.flip*130-Math.max(ad-1,0)*10-rr*900;
       b.el.style.transform=`translate3d(${x}px,${rr*40}px,${z}px) rotateY(${rot}deg) scale(${1+b.flip*.05})`;
       b.box.style.transform=`rotateY(${b.flip*180}deg)`;
       b.el.style.setProperty("--br",1-m*.2+b.h*.12);
-      b.el.style.visibility=ad>6||rr>.985?"hidden":"visible";
+      b.el.style.visibility=ad>6||rr>.985||(this.hero&&i===0&&!landed)?"hidden":"visible";
     });
     const f=clamp(Math.floor(this.pos),0,this.n-1),g=Math.min(f+1,this.n-1),fr=clamp(this.pos-f,0,1);
     const ca=lerp(this.c[f],this.c[g],fr);
@@ -118,19 +118,32 @@ class Shelf{
   }
 }
 
-/* ---- Intro: one packet (the tomato seeds), like the single book on Stripe Press ---- */
-const intro=$(".intro"),hst=$(".hstage",intro);
-let ib=null,mx=0,my=0,smx=0,smy=0;const t0=performance.now()/1000;
-function buildIntro(){hst.innerHTML="";const H=Math.min(innerHeight*.62,600);ib=buildBox(DATA.seed[0],SPEC.seed,H);
-  ib.el.style.cssText+=`;left:50%;top:50%;bottom:auto;margin-top:${-H/2}px`;ib.el.onclick=()=>{ib.fl=1-ib.fl};hst.appendChild(ib.el)}
+/* ---- Intro: the tomato packet floats in the hero, then falls onto the seed shelf as you scroll ---- */
+const intro=$(".intro"),fly=$("#fly");
+let ib=null,mx=0,my=0,smx=0,smy=0,landed=false,Hi=1;const t0=performance.now()/1000;
+function buildIntro(){fly.innerHTML="";Hi=Math.min(innerHeight*.62,600);ib=buildBox(DATA.seed[0],SPEC.seed,Hi);
+  ib.el.style.cssText+=`;left:50%;top:50%;bottom:auto;margin-top:${-Hi/2}px`;ib.el.onclick=()=>{ib.fl=1-ib.fl};fly.appendChild(ib.el)}
 addEventListener("mousemove",e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1});
+/* where the first pack of the seed shelf sits on screen once the shelf is snapped into view */
+function heroTarget(){
+  const st=shelves[0].stage,H=shelves[0].o[0].el.offsetHeight,sH=st.offsetHeight,s=2400/(2400-110);
+  return{x:st.offsetLeft+st.offsetWidth/2,y:st.offsetTop+sH/2+(sH*.83-H/2-sH/2)*s,s:H/Hi*s};
+}
 function introTick(t,dt){
   smx+=(mx-smx)*(1-Math.exp(-dt*4));smy+=(my-smy)*(1-Math.exp(-dt*4));
-  const e=ease(clamp((t-t0)/2,0,1)),p=clamp(scrollY/innerHeight,0,1);
-  sd(ib,"flip",ib.fl,.45,dt);
-  const ry=lerp(105,-24,e)+smx*18+p*75,rx=-smy*6,y=Math.sin(t*1.3)*7*e,z=lerp(-500,60,e)+ib.flip*100,s=lerp(.7,1,e)*(1-.3*p);
-  ib.el.style.transform=`translate3d(${-p*innerWidth*.1}px,${y}px,${z}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${s})`;
+  const ih=intro.offsetHeight,cw=fly.clientWidth,ch=fly.clientHeight,p=clamp(scrollY/ih,0,1);
+  const e=ease(clamp((t-t0)/2,0,1)),f=ease(p),r=ease(clamp(p*1.3,0,1));
+  const nl=p>=.999;if(landed&&!nl)shelves[0].go(0);landed=nl;       /* hand over to the real shelf pack */
+  ib.el.style.visibility=landed?"hidden":"visible";
+  ib.el.style.pointerEvents=p<.02?"auto":"none";
+  if(p>.25)ib.fl=0;sd(ib,"flip",ib.fl,.45,dt);
+  const g=heroTarget(),bob=Math.sin(t*1.3)*7*e*(1-p);
+  const x=lerp(cw/2,g.x,f)-cw/2,y=lerp(90+(ih-160)/2+bob,g.y,f)-ch/2;
+  const ry=lerp(lerp(105,-24,e)+smx*18,0,r),rx=lerp(-smy*6,0,r)+Math.sin(p*Math.PI)*8;
+  const z=lerp(lerp(-500,60,e),0,f)+ib.flip*100*(1-f),sc=lerp(lerp(.7,1,e),g.s,f);
+  ib.el.style.transform=`translate(${x}px,${y}px) perspective(2400px) translateZ(${z}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`;
   ib.box.style.transform=`rotateY(${ib.flip*180}deg)`;
+  ib.el.style.setProperty("--cs",f);
 }
 
 /* ---- Boot ---- */
