@@ -1,4 +1,4 @@
-/* theme.js — colour rooms per product, tinted header, drawer tint, story seal.
+/* theme.js — faint colour glow behind each product, drawer tint, story seal.
    Load it LAST (after script.js, food.js, story.js):  <script src="theme.js" defer></script> */
 (()=>{
 /* ---- EDIT ME: wall colour for each product id ---- */
@@ -6,7 +6,7 @@ const PAL={tomato:"#f2a48c",cucumber:"#b9d6a0",carrot:"#f4b36e",asparagus:"#c9d9
  "flat-parsley":"#c2d68a",dill:"#e6e3a0","curly-parsley":"#9cc78a",chive:"#b9d8c0",mint:"#9ed8cf",rosemary:"#b3c2b0",
  strawberry:"#f3b8c0",apple:"#cfe39b","blue-bloom":"#b4c8ee",blossom:"#f0b9b0",leaf:"#c6d99a"};
 const PAPER="#fbf9f3",FOREST="#1e4d2b",BUTTER="#f5e6bd";
-const WASH=.28;   /* 0 = white, 1 = full colour. Lower = fainter */
+const WASH=.22;   /* 0 = white, 1 = full colour. Lower = fainter */
 const fade=h=>mix(rgb("#ffffff"),rgb(h),WASH);
 const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const q=s=>document.querySelector(s),cl=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -20,23 +20,15 @@ if(s5)s5.insertAdjacentHTML("beforeend",`<svg class="seal" viewBox="0 0 200 200"
 <path d="M100 122V94M100 100C100 86 88 82 80 84C80 96 90 102 100 100ZM100 94C100 82 112 78 120 80C120 92 110 98 100 94Z"/></svg>`);
 const seal=q(".seal");
 
-/* rooms: every full-screen section and the colour it is painted */
+/* glows: the hero packet and each shelf get a faint colour that follows the product in view */
 const introEl=q(".intro"),rooms=[];
-const stat=(sel,hex,dark)=>{const el=q(sel);if(el)rooms.push({el,col:()=>rgb(hex),dark})};
-if(introEl)rooms.push({el:introEl,live:1,col:()=>{const p=cl(scrollY/introEl.offsetHeight,0,1),e=p*p*(3-2*p);return mix(fade(BUTTER),fade(PAL.tomato),e)}});
-shelves.forEach(s=>rooms.push({el:s.el,live:1,col:()=>{const f=cl(Math.floor(s.pos),0,s.n-1),g=Math.min(f+1,s.n-1);
+if(introEl)rooms.push({el:introEl,col:()=>fade(PAL.tomato)});
+shelves.forEach(s=>rooms.push({el:s.el,col:()=>{const f=cl(Math.floor(s.pos),0,s.n-1),g=Math.min(f+1,s.n-1);
   return mix(fade(PAL[s.list[f].id]||PAPER),fade(PAL[s.list[g].id]||PAPER),cl(s.pos-f,0,1))}}));
-stat(".sp1","#1d2a22",1);stat(".sp2","#ffffff");stat(".sp4","#ffffff");stat(".sp5","#f6f8ef");stat(".end","#ffffff");
-
-const topEl=q(".top");let lastChrome="";
+let lp="";
 (function loop(){
-  const seen=rooms.map(r=>({r,c:css(r.col()),b:r.el.getBoundingClientRect()}));
-  let hit=null;
-  seen.forEach(({r,c,b})=>{
-    if(r.live&&r.el._w!==c){r.el._w=c;r.el.style.setProperty("--wall",c)}
-    if(b.top<=60&&b.bottom>60)hit=r.dark?{c,ink:PAPER}:{c,ink:FOREST};
-  });
-  if(hit&&topEl&&hit.c+hit.ink!==lastChrome){lastChrome=hit.c+hit.ink;topEl.style.setProperty("--chrome",hit.c);topEl.style.setProperty("--chrome-ink",hit.ink)}
+  rooms.forEach(r=>{const c=css(r.col());if(r.el._w!==c){r.el._w=c;r.el.style.setProperty("--wall",c)}});
+  if(introEl){const p=cl(scrollY/introEl.offsetHeight,0,1).toFixed(2);if(p!==lp){lp=p;introEl.style.setProperty("--p",p)}}
   if(seal&&!reduce)seal.style.transform=`rotate(${scrollY*.05}deg)`;
   requestAnimationFrame(loop);
 })();
