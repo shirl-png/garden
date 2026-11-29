@@ -22,7 +22,7 @@ const DATA={
   seed("mint","Mint","Fresh, fragrant, and wonderfully easy to grow. A breath of fresh air for your apartment garden."),
   seed("rosemary","Rosemary","Bring a little evergreen into your apartment with this fragrant Mediterranean herb.")],
  cream:[["strawberry","Strawberry"],["apple","Apple"],["blue-bloom","Blue Bloom"]]
-  .map(([id,v])=>({set:"cream",id,name:"Gardener’s Hand Cream",tag:v,price:18,front:img("cream",id,"front"),back:img("cream",id,"back"),sideR:img("cream",id,"side-right"),sideL:img("cream",id,"side-left"),blurb:creamBlurb,facts:cf}))
+  .map(([id,v])=>({set:"cream",id,name:"Gardener’s Hand Cream",tag:v,price:18,front:img("cream",id,"front"),back:img("cream",id,"back"),sideR:img("cream",id,"side-right"),detail:[img("cream",id,"tube-front"),img("cream",id,"tube-back")],sideL:img("cream",id,"side-left"),blurb:creamBlurb,facts:cf}))
 };
 /* width / height of the front image for each shelf */
 const SPEC={seed:{r:490/700},cream:{r:280/650}};
@@ -37,7 +37,7 @@ const $=(s,r=document)=>r.querySelector(s),clamp=(v,a,b)=>Math.min(b,Math.max(a,
 
 /* Builds one real 3D box: front, back, left side, right side. */
 function buildBox(p,spec,H){
-  const W=H*spec.r,T=p.set==="cream"?W*.864:Math.max(22,W*.2);
+  const W=H*spec.r,T=p.set==="cream"?W*.864:Math.max(5,W*.045);
   const el=document.createElement("div");el.className="it";
   el.style.cssText=`width:${W}px;height:${H}px;margin-left:${-W/2}px;transform-origin:50% 50% ${-T/2}px`;
   const side=(c,src)=>`<div class="s ${c}" style="width:${T}px;${src?`background:url('${src}') center/100% 100%`:""}"></div>`;
@@ -118,7 +118,7 @@ class Shelf{
 const intro=$(".intro"),hst=$(".hstage",intro);
 let ib=null,mx=0,my=0,smx=0,smy=0;const t0=performance.now()/1000;
 function buildIntro(){hst.innerHTML="";const H=Math.min(innerHeight*.62,600);ib=buildBox(DATA.seed[0],SPEC.seed,H);
-  ib.el.style.cssText+=`;top:50%;bottom:auto;margin-top:${-H/2}px`;ib.el.onclick=()=>{ib.fl=1-ib.fl};hst.appendChild(ib.el)}
+  ib.el.style.cssText+=`;left:50%;top:50%;bottom:auto;margin-top:${-H/2}px`;ib.el.onclick=()=>{ib.fl=1-ib.fl};hst.appendChild(ib.el)}
 addEventListener("mousemove",e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1});
 function introTick(t,dt){
   smx+=(mx-smx)*(1-Math.exp(-dt*4));smy+=(my-smy)*(1-Math.exp(-dt*4));
@@ -151,7 +151,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape")closeP();if(document.body.cla
 const body=document.body,dBody=$("#dBody"),drawer=$("#drawer");
 function openP(p){
   const f=p.facts.split("|"),rows=[];for(let i=0;i<f.length;i+=2)rows.push(`<li><span>${f[i]}</span><span>${f[i+1]}</span></li>`);
-  dBody.innerHTML=`<div class="views">${[p.front,p.back,p.sideR,p.sideL].filter(Boolean).map(s=>`<img src="${s}" alt="${p.name} packaging">`).join("")}</div><h3>${p.name}</h3><div class="small">(${p.tag}) · $${p.price.toFixed(2)}</div><p>${p.blurb}</p><ul class="facts">${rows.join("")}</ul><button class="go" id="add">Add to basket</button>`;
+  dBody.innerHTML=`<div class="views">${(p.detail||[p.front,p.back]).filter(Boolean).map(s=>`<img src="${s}" alt="${p.name} packaging">`).join("")}</div><h3>${p.name}</h3><div class="small">(${p.tag}) · $${p.price.toFixed(2)}</div><p>${p.blurb}</p><ul class="facts">${rows.join("")}</ul><button class="go" id="add">Add to basket</button>`;
   $("#add").onclick=()=>{addCart(p,1);closeP()};
   body.classList.add("open");drawer.setAttribute("aria-hidden","false");$("#close").focus();
 }
