@@ -1,7 +1,7 @@
 /* story.js — adds an "Our story" section (5 full-screen chapters) and a nav link.
    Load it AFTER script.js (and food.js if you use it):
    <script src="story.js" defer></script>
-   Needs images/story/: skyline.png, seedlings.png, tools.png, shop.png, meadow.png */
+   Needs images/story/: city.jpg, seedlings.png, tools.png, shop.png */
 (()=>{
 /* ---- EDIT ME: all the words live here (draft copy, replace with your own) ---- */
 const COPY={
@@ -26,22 +26,21 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .st-txt h2{font-size:clamp(2.1rem,4.8vw,4.6rem);line-height:1.02;margin:14px 0 0}
 .st-txt p{max-width:38ch;font-size:1.1rem;margin-top:22px}
 .st-fig{will-change:transform}
-.st-fig img,.st-sky img,.st-meadow img{display:block;mix-blend-mode:multiply}
+.st-fig img{display:block;mix-blend-mode:multiply}
 .st-fig img{width:100%;max-height:68vh;object-fit:contain}
-/* chapter 1: skyline draws itself in */
-.sp1{align-items:flex-start}
-.sp1 .st-txt{position:relative;z-index:2;max-width:760px}
+/* chapter 1: full-bleed city photo, text sits on a dark gradient so it stays readable */
+.sp1{align-items:flex-end;padding-bottom:9vh;color:#fff}
+.st-bg{position:absolute;inset:0;overflow:hidden;background:#1d2a22}
+.st-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 68%;transform:scale(1.14);transition:transform 3.4s cubic-bezier(.16,1,.3,1)}
+.in .st-bg img{transform:scale(1)}
+.st-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,16,11,.82) 0%,rgba(7,16,11,.55) 34%,rgba(7,16,11,.12) 62%,rgba(7,16,11,.28) 100%),linear-gradient(90deg,rgba(7,16,11,.5),rgba(7,16,11,0) 65%)}
+.sp1 .st-txt{position:relative;z-index:2;max-width:820px;text-shadow:0 2px 24px rgba(0,0,0,.45)}
 .sp1 .st-txt h2{font-size:clamp(2.4rem,6.2vw,6rem)}
-.st-sky{position:absolute;left:0;right:0;bottom:0;height:48vh}
-.st-sky img{width:100%;height:100%;object-fit:cover;object-position:center bottom;clip-path:inset(0 100% 0 0);transition:clip-path 2.8s cubic-bezier(.65,0,.2,1) .4s}
-.in .st-sky img{clip-path:inset(0 0 0 0)}
-/* last chapter: meadow with the path leading down */
-.sp5{align-items:flex-start;text-align:center;justify-content:center}
-.sp5 .st-txt{position:relative;z-index:2;margin:0 auto}
+.sp1 .st-txt p{max-width:44ch}
+/* last chapter */
+.sp5{text-align:center;justify-content:center}
+.sp5 .st-txt{margin:0 auto}
 .sp5 .st-txt p{margin-left:auto;margin-right:auto}
-.st-meadow{position:absolute;left:0;right:0;bottom:0;height:62vh}
-.st-meadow img{width:100%;height:100%;object-fit:cover;object-position:center bottom;transform:translateY(60px) scale(.96);transform-origin:bottom;opacity:0;transition:transform 2.2s cubic-bezier(.16,1,.3,1),opacity 1.4s}
-.in .st-meadow img{transform:none;opacity:1}
 .st-cta{display:inline-block;margin-top:28px;background:var(--ink);color:#fff;border-radius:99px;padding:13px 28px;text-decoration:none;transition:background .3s,transform .3s}
 .st-cta:hover{background:var(--leaf);transform:translateY(-2px)}
 /* reveals */
@@ -49,8 +48,8 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .in .rv{opacity:1;transform:none}
 .sp:not(.sp1):not(.sp5) .st-fig .st-in{opacity:0;transform:translateY(40px) rotate(-2deg);transition:opacity 1.2s,transform 1.6s cubic-bezier(.16,1,.3,1)}
 .sp.in:not(.sp1):not(.sp5) .st-fig .st-in{opacity:1;transform:none}
-@media(max-width:800px){.st-grid{grid-template-columns:1fr;gap:3vh}.sp.flip .st-fig{order:0}.st-fig img{max-height:34vh}.st-txt p{font-size:1rem}.st-sky{height:34vh}.st-meadow{height:48vh}}
-@media(prefers-reduced-motion:reduce){.rv,.st-in,.st-sky img,.st-meadow img{transition:none!important;opacity:1!important;transform:none!important;clip-path:none!important}}
+@media(max-width:800px){.st-grid{grid-template-columns:1fr;gap:3vh}.sp.flip .st-fig{order:0}.st-fig img{max-height:34vh}.st-txt p{font-size:1rem}}
+@media(prefers-reduced-motion:reduce){.rv,.st-in,.st-bg img{transition:none!important;transform:none!important}}
 </style>`);
 
 const row=(cls,c,img,alt,par)=>`<section class="sp ${cls}"><div class="st-grid">
@@ -59,13 +58,12 @@ const row=(cls,c,img,alt,par)=>`<section class="sp ${cls}"><div class="st-grid">
 
 const wrap=document.createElement("div");wrap.id="story";wrap.className="ourstory";
 wrap.innerHTML=`
-<section class="sp sp1"><div class="st-txt"><span class="small rv">${COPY.intro.label}</span><h2 class="rv" style="--d:1">${COPY.intro.title}</h2><p class="rv" style="--d:2">${COPY.intro.text}</p></div>
-  <div class="st-sky"><img src="${IMG}skyline.png" alt="Line drawing of the New York City skyline" loading="lazy"></div></section>
+<section class="sp sp1"><div class="st-bg"><img src="${IMG}city.jpg" alt="Aerial view of Manhattan and Central Park"></div>
+  <div class="st-txt"><span class="small rv">${COPY.intro.label}</span><h2 class="rv" style="--d:1">${COPY.intro.title}</h2><p class="rv" style="--d:2">${COPY.intro.text}</p></div></section>
 ${row("sp2",COPY.start,"seedlings","Illustration of seedlings growing in terracotta pots",.7)}
 ${row("sp3 flip",COPY.hands,"tools","Illustration of three garden hand tools",.5)}
 ${row("sp4",COPY.shop,"shop","Watercolor illustration of a brick shopfront",.6)}
-<section class="sp sp5"><div class="st-txt"><h2 class="rv">${COPY.end.title}</h2><p class="rv" style="--d:1">${COPY.end.text}</p><a class="st-cta rv" style="--d:2" href="#seeds">${COPY.end.cta}</a></div>
-  <div class="st-meadow"><img src="${IMG}meadow.png" alt="Meadow with a winding path" loading="lazy"></div></section>`;
+<section class="sp sp5"><div class="st-txt"><h2 class="rv">${COPY.end.title}</h2><p class="rv" style="--d:1">${COPY.end.text}</p><a class="st-cta rv" style="--d:2" href="#seeds">${COPY.end.cta}</a></div></section>`;
 $("#visit").before(wrap);
 
 /* nav link */
