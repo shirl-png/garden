@@ -5,7 +5,9 @@
 const PAL={tomato:"#f2a48c",cucumber:"#b9d6a0",carrot:"#f4b36e",asparagus:"#c9d98e",pepper:"#f0c35a",basil:"#8fc49a",
  "flat-parsley":"#c2d68a",dill:"#e6e3a0","curly-parsley":"#9cc78a",chive:"#b9d8c0",mint:"#9ed8cf",rosemary:"#b3c2b0",
  strawberry:"#f3b8c0",apple:"#cfe39b","blue-bloom":"#b4c8ee",blossom:"#f0b9b0",leaf:"#c6d99a"};
-const PAPER="#f6f0e2",FOREST="#1e4d2b",BUTTER="#f5e6bd";
+const PAPER="#fbf9f3",FOREST="#1e4d2b",BUTTER="#f5e6bd";
+const WASH=.28;   /* 0 = white, 1 = full colour. Lower = fainter */
+const fade=h=>mix(rgb("#ffffff"),rgb(h),WASH);
 const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const q=s=>document.querySelector(s),cl=(v,a,b)=>Math.min(b,Math.max(a,v));
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -21,10 +23,10 @@ const seal=q(".seal");
 /* rooms: every full-screen section and the colour it is painted */
 const introEl=q(".intro"),rooms=[];
 const stat=(sel,hex,dark)=>{const el=q(sel);if(el)rooms.push({el,col:()=>rgb(hex),dark})};
-if(introEl)rooms.push({el:introEl,live:1,col:()=>{const p=cl(scrollY/introEl.offsetHeight,0,1),e=p*p*(3-2*p);return mix(rgb(BUTTER),rgb(PAL.tomato),e)}});
+if(introEl)rooms.push({el:introEl,live:1,col:()=>{const p=cl(scrollY/introEl.offsetHeight,0,1),e=p*p*(3-2*p);return mix(fade(BUTTER),fade(PAL.tomato),e)}});
 shelves.forEach(s=>rooms.push({el:s.el,live:1,col:()=>{const f=cl(Math.floor(s.pos),0,s.n-1),g=Math.min(f+1,s.n-1);
-  return mix(rgb(PAL[s.list[f].id]||PAPER),rgb(PAL[s.list[g].id]||PAPER),cl(s.pos-f,0,1))}}));
-stat(".sp1","#1d2a22",1);stat(".sp2","#cfe0b5");stat(".sp4","#f1dfb0");stat(".sp5",FOREST,1);stat(".end",PAL.tomato);
+  return mix(fade(PAL[s.list[f].id]||PAPER),fade(PAL[s.list[g].id]||PAPER),cl(s.pos-f,0,1))}}));
+stat(".sp1","#1d2a22",1);stat(".sp2","#ffffff");stat(".sp4","#ffffff");stat(".sp5","#f6f8ef");stat(".end","#ffffff");
 
 const topEl=q(".top");let lastChrome="";
 (function loop(){
@@ -40,5 +42,5 @@ const topEl=q(".top");let lastChrome="";
 })();
 
 /* details drawer takes the product's colour */
-if(typeof openP==="function"){const _o=openP;openP=function(p){drawer.style.setProperty("--tint",PAL[p.id]||"#f7f7f2");return _o.apply(this,arguments)}}
+if(typeof openP==="function"){const _o=openP;openP=function(p){drawer.style.setProperty("--tint",css(fade(PAL[p.id]||"#f7f7f2")));return _o.apply(this,arguments)}}
 })();
