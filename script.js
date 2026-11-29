@@ -26,76 +26,137 @@ const DATA={
 };
 /* width / height of the front image for each shelf */
 const SPEC={seed:{r:490/700},cream:{r:280/650}};
+
 let cart=0;
+/* ---- TUNING: change these to adjust the feel ---- */
+const SPINE_ANGLE=80;   // how far side packs turn away (deg)
+const SPINE_GAP=26;     // px between packs on the shelf
+const WHEEL_SPEED=.0035;// scroll sensitivity
+const EASE_SPEED=9;     // higher = snappier glide
+const $=(s,r=document)=>r.querySelector(s),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
+
+/* Builds one real 3D box: front, back, left side, right side. */
+function buildBox(p,spec,H){
+  const W=H*spec.r,T=p.set==="cream"?W*.864:Math.max(22,W*.2);
+  const el=document.createElement("div");el.className="it";
+  el.style.cssText=`width:${W}px;height:${H}px;margin-left:${-W/2}px;transform-origin:50% 50% ${-T/2}px`;
+  const side=(c,src)=>`<div class="s ${c}" style="width:${T}px;${src?`background:url('${src}') center/100% 100%`:""}"></div>`;
+  el.innerHTML=`<div class="box" style="transform-origin:50% 50% ${-T/2}px">
+    <img class="f" src="${p.front}" alt="${p.name} (${p.tag})" draggable="false">
+    <img class="f" style="transform:translateZ(${-T}px) rotateY(180deg)" src="${p.back}" alt="" draggable="false">
+    ${side("l",p.sideL)}${side("r",p.sideR)}</div><div class="sh" style="height:${T}px"></div>`;
+  return{el,W,T,box:el.firstElementChild,fl:0,flip:0,h:0};
+}
 
 class Shelf{
   constructor(el){
-    this.el=el;this.k=el.dataset.set;this.list=DATA[this.k];this.a=0;this.spec=SPEC[this.k];
+    this.el=el;this.k=el.dataset.set;this.list=DATA[this.k];this.n=this.list.length;
+    this.pos=0;this.target=0;this.hov=-1;this.cur=-1;this.moved=false;
     el.innerHTML=`<div class="titles"></div><div class="stage"><div class="floor"></div><div class="items"></div>
-      <div class="pills"><button data-a="d">+ Details +</button><button data-a="add">+ Add to basket +</button></div></div>
-      <div class="foot"><span class="small"><span class="arrows"><button data-a="prev" aria-label="Previous">←</button><button data-a="next" aria-label="Next">→</button></span> <span class="cur"></span></span>
+      <div class="pills"><button data-a="d">+ Details +</button><button data-a="flip">+ Turn over +</button></div></div>
+      <div class="foot"><span class="small"><span class="arrows"><button data-a="prev" aria-label="Previous">←</button><button data-a="next" aria-label="Next">→</button></span> <span class="curname"></span></span>
       <span class="small"><span class="price"></span><button data-a="add">Add to basket [+]</button><button data-a="d">View details [+]</button></span></div>`;
-    this.items=el.querySelector(".items");this.titles=el.querySelector(".titles");this.stage=el.querySelector(".stage");
-    this.els=this.list.map((p,i)=>{
-      const d=document.createElement("div");d.className="it";d.dataset.i=i;
-      d.innerHTML=`<div class="box"><img class="f" src="${p.front}" alt="${p.name} (${p.tag})" draggable="false"><div class="s l" ${p.sideL?`style="background:url('${p.sideL}') center/100% 100%"`:""}></div><div class="s r" ${p.sideR?`style="background:url('${p.sideR}') center/100% 100%"`:""}></div></div><div class="sh"></div>`;
-      this.items.appendChild(d);return d});
-    this.ts=this.list.map((p,i)=>{const s=document.createElement("span");s.innerHTML=`${p.name}<sup>(${p.tag})</sup>`;this.titles.appendChild(s);return s});
-    el.addEventListener("click",e=>{
-      const it=e.target.closest(".it"),b=e.target.closest("[data-a]");
-      if(it&&!this.moved){const i=+it.dataset.i;i===this.a?openP(this.list[i]):this.go(i)}
-      if(b){const a=b.dataset.a;a==="prev"?this.go(this.a-1):a==="next"?this.go(this.a+1):a==="d"?openP(this.cur()):addCart(this.cur(),1)}
-    });
-    let sx=0,drag=false;this.moved=false;
-    this.stage.addEventListener("pointerdown",e=>{drag=true;this.moved=false;sx=e.clientX});
-    addEventListener("pointerup",()=>drag=false);
-    addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-sx;if(Math.abs(dx)>60){this.go(this.a+(dx<0?1:-1));sx=e.clientX;this.moved=true;setTimeout(()=>this.moved=false,50)}});
-    let wt=0;this.stage.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&Date.now()-wt>350){e.preventDefault();wt=Date.now();this.go(this.a+(e.deltaX>0?1:-1))}},{passive:false});
-    this.layout();
+    this.items=$(".items",el);this.titles=$(".titles",el);this.stage=$(".stage",el);
+    this.ts=this.list.map(p=>{const s=document.createElement("span");s.className="ti";s.innerHTML=`${p.name}<sup>(${p.tag})</sup>`;this.titles.appendChild(s);return s});
+    this.build();this.measure();
+    el.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+      if(a==="prev")this.go(Math.round(this.target)-1);else if(a==="next")this.go(Math.round(this.target)+1);
+      else if(a==="d")openP(this.list[Math.round(this.target)]);
+      else if(a==="flip"){const o=this.o[Math.round(this.target)];o.fl=1-o.fl}
+      else if(a==="add")addCart(this.list[Math.round(this.target)],1)});
+    /* wheel: glides continuously, then settles on the nearest pack. At either end it lets the page scroll on. */
+    let idle,burst=null;
+    this.stage.addEventListener("wheel",e=>{
+      const dl=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+      if(burst===null&&((this.target<=0&&dl<0)||(this.target>=this.n-1&&dl>0)))return;
+      e.preventDefault();if(burst===null)burst={s:this.target,d:Math.sign(dl)};
+      this.target=clamp(this.target+dl*WHEEL_SPEED,0,this.n-1);
+      clearTimeout(idle);idle=setTimeout(()=>{const m=Math.abs(this.target-burst.s)<.5?burst.s+burst.d:this.target;burst=null;this.go(Math.round(m))},130);
+    },{passive:false});
+    /* drag / swipe */
+    let dr=null;
+    this.stage.addEventListener("pointerdown",e=>{dr={x:e.clientX,t:this.target};this.moved=false});
+    addEventListener("pointermove",e=>{if(!dr)return;const dx=e.clientX-dr.x;if(Math.abs(dx)>6)this.moved=true;
+      if(this.moved)this.target=clamp(dr.t-dx/(this.o[0].W*.9),-.25,this.n-.75)});
+    addEventListener("pointerup",()=>{if(!dr)return;dr=null;if(this.moved){this.go(Math.round(this.target));setTimeout(()=>this.moved=false,40)}});
   }
-  cur(){return this.list[this.a]}
-  go(i){this.a=Math.max(0,Math.min(this.list.length-1,i));this.layout()}
-  layout(){
-    const H=Math.min(innerHeight*.5,560),W=H*this.spec.r,T=this.k==="cream"?W*.864:Math.max(26,W*.2);
-    this.els.forEach((el,i)=>{
-      const d=i-this.a,ad=Math.abs(d),s=Math.sign(d);
-      el.style.width=W+"px";el.style.height=H+"px";el.style.marginLeft=-W/2+"px";
-      el.querySelectorAll(".s").forEach(x=>x.style.width=T+"px");
-      const proj=W*.41+T*.91,x=d===0?0:s*(W/2+proj*.5+20+(ad-1)*proj*.8);
-      el.style.transform=`translateX(${x}px) translateZ(${d===0?60:-ad*30}px) rotateY(${d===0?0:s*66}deg)`;
-      el.style.opacity=ad>5?0:1;el.style.pointerEvents=ad>5?"none":"auto";
-      el.style.filter=d===0?"none":`brightness(${1-Math.min(ad,4)*.04})`;el.style.zIndex=100-ad;
-      el.tabIndex=d===0?0:-1;
+  build(){
+    this.items.innerHTML="";const H=Math.min(innerHeight*.5,560);
+    this.o=this.list.map((p,i)=>{const b=buildBox(p,SPEC[this.k],H);
+      b.el.onmouseenter=()=>this.hov=i;b.el.onmouseleave=()=>{if(this.hov===i)this.hov=-1};
+      b.el.onclick=()=>{if(this.moved)return;if(i!==Math.round(this.target))this.go(i);else b.fl=1-b.fl};
+      this.items.appendChild(b.el);return b});
+  }
+  measure(){this.tw=this.ts.map(t=>t.offsetWidth);this.c=[0];for(let i=1;i<this.n;i++)this.c[i]=this.c[i-1]+this.tw[i-1]/2+90+this.tw[i]/2}
+  go(i){this.target=clamp(i,0,this.n-1);this.o.forEach((b,j)=>{if(j!==this.target)b.fl=0})}
+  tick(dt){
+    const k=1-Math.exp(-dt*EASE_SPEED),kh=1-Math.exp(-dt*12),kf=1-Math.exp(-dt*6);
+    this.pos+=(this.target-this.pos)*k;
+    const rad=SPINE_ANGLE*Math.PI/180;
+    this.o.forEach((b,i)=>{
+      const d=i-this.pos,ad=Math.abs(d),s=Math.sign(d),m=ease(Math.min(ad,1));
+      b.h+=((this.hov===i&&ad>.05?1:0)-b.h)*kh;b.flip+=(b.fl-b.flip)*kf;
+      const spine=b.T*Math.sin(rad)+b.W*Math.cos(rad);
+      const x=s*(m*(b.W/2+spine/2+SPINE_GAP)+Math.max(ad-1,0)*(spine+SPINE_GAP));
+      const rot=s*m*(SPINE_ANGLE-b.h*22);
+      const z=(1-m)*110-m*60+b.h*60+b.flip*130-Math.max(ad-1,0)*10;
+      b.el.style.transform=`translate3d(${x}px,0,${z}px) rotateY(${rot}deg) scale(${1+b.flip*.05})`;
+      b.box.style.transform=`rotateY(${b.flip*180}deg)`;
+      b.el.style.setProperty("--br",1-m*.2+b.h*.12);
+      b.el.style.visibility=ad>6?"hidden":"visible";
     });
-    const c=this.ts[this.a],cw=c.offsetWidth,W2=this.titles.offsetWidth;
-    this.ts.forEach((t,i)=>{const d=i-this.a;t.className=d===0?"":d<0?"p":"n";t.style.opacity=Math.abs(d)>1?0:"";
-      t.style.left=d===0?(W2-t.offsetWidth)/2+"px":d<0?(W2-cw)/2-t.offsetWidth-70+"px":(W2+cw)/2+70+"px"});
-    this.el.querySelector(".cur").textContent=`${this.cur().name} (${this.cur().tag})`;
-    this.el.querySelector(".price").textContent=`$${this.cur().price.toFixed(2)}`;
+    const f=clamp(Math.floor(this.pos),0,this.n-1),g=Math.min(f+1,this.n-1),fr=clamp(this.pos-f,0,1);
+    const ca=lerp(this.c[f],this.c[g],fr);
+    this.ts.forEach((t,i)=>{const ad=Math.abs(i-this.pos);
+      t.style.transform=`translateX(${this.c[i]-ca-this.tw[i]/2}px)`;t.style.opacity=ad>3?0:1-.72*Math.min(ad,1);t.classList.toggle("fade",ad>.5)});
+    const idx=clamp(Math.round(this.pos),0,this.n-1);
+    if(idx!==this.cur){this.cur=idx;const p=this.list[idx];$(".curname",this.el).textContent=`${p.name} (${p.tag})`;$(".price",this.el).textContent=`$${p.price.toFixed(2)}`}
   }
 }
-const shelves=[...document.querySelectorAll(".shelf")].map(e=>new Shelf(e));
-addEventListener("resize",()=>shelves.forEach(s=>s.layout()));
-document.fonts&&document.fonts.ready.then(()=>shelves.forEach(s=>s.layout()));
 
-/* keyboard + active section + nav highlight */
+/* ---- Intro: one packet (the tomato seeds), like the single book on Stripe Press ---- */
+const intro=$(".intro"),hst=$(".hstage",intro);
+let ib=null,mx=0,my=0,smx=0,smy=0;const t0=performance.now()/1000;
+function buildIntro(){hst.innerHTML="";const H=Math.min(innerHeight*.62,600);ib=buildBox(DATA.seed[0],SPEC.seed,H);
+  ib.el.style.cssText+=`;top:50%;bottom:auto;margin-top:${-H/2}px`;ib.el.onclick=()=>{ib.fl=1-ib.fl};hst.appendChild(ib.el)}
+addEventListener("mousemove",e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1});
+function introTick(t,dt){
+  smx+=(mx-smx)*(1-Math.exp(-dt*4));smy+=(my-smy)*(1-Math.exp(-dt*4));
+  const e=ease(clamp((t-t0)/2,0,1)),p=clamp(scrollY/innerHeight,0,1);
+  ib.flip+=(ib.fl-ib.flip)*(1-Math.exp(-dt*6));
+  const ry=lerp(105,-24,e)+smx*18+p*75,rx=-smy*6,y=Math.sin(t*1.3)*7*e,z=lerp(-500,60,e)+ib.flip*100,s=lerp(.7,1,e)*(1-.3*p);
+  ib.el.style.transform=`translate3d(${-p*innerWidth*.1}px,${y}px,${z}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${s})`;
+  ib.box.style.transform=`rotateY(${ib.flip*180}deg)`;
+}
+
+/* ---- Boot ---- */
+const shelves=[...document.querySelectorAll(".shelf")].map(e=>new Shelf(e));
+buildIntro();
+let last=performance.now();
+(function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;shelves.forEach(s=>s.tick(dt));introTick(now/1000,dt);requestAnimationFrame(frame)})(last);
+addEventListener("resize",()=>{shelves.forEach(s=>{s.build();s.measure()});buildIntro()});
+document.fonts&&document.fonts.ready.then(()=>shelves.forEach(s=>s.measure()));
+
+/* keyboard + nav highlight */
 let active=shelves[0];
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){active=shelves.find(s=>s.el===e.target);
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){active=shelves.find(s=>s.el===e.target)||active;
   document.querySelectorAll(".sub a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id))}}),{threshold:.6});
 shelves.forEach(s=>io.observe(s.el));
-addEventListener("keydown",e=>{if(e.key==="Escape")closeP();if(body.classList.contains("open"))return;
-  if(e.key==="ArrowRight")active.go(active.a+1);if(e.key==="ArrowLeft")active.go(active.a-1);if(e.key==="Enter"&&document.activeElement.classList.contains("it"))openP(active.cur())});
+addEventListener("keydown",e=>{if(e.key==="Escape")closeP();if(document.body.classList.contains("open"))return;
+  const a=Math.round(active.target);
+  if(e.key==="ArrowRight")active.go(a+1);if(e.key==="ArrowLeft")active.go(a-1);
+  if(e.key==="Enter"){const o=active.o[a];o.fl=1-o.fl}});
 
 /* drawer + basket */
-const body=document.body,dBody=document.getElementById("dBody"),drawer=document.getElementById("drawer");
+const body=document.body,dBody=$("#dBody"),drawer=$("#drawer");
 function openP(p){
   const f=p.facts.split("|"),rows=[];for(let i=0;i<f.length;i+=2)rows.push(`<li><span>${f[i]}</span><span>${f[i+1]}</span></li>`);
   dBody.innerHTML=`<div class="views">${[p.front,p.back,p.sideR,p.sideL].filter(Boolean).map(s=>`<img src="${s}" alt="${p.name} packaging">`).join("")}</div><h3>${p.name}</h3><div class="small">(${p.tag}) · $${p.price.toFixed(2)}</div><p>${p.blurb}</p><ul class="facts">${rows.join("")}</ul><button class="go" id="add">Add to basket</button>`;
-  document.getElementById("add").onclick=()=>{addCart(p,1);closeP()};
-  body.classList.add("open");drawer.setAttribute("aria-hidden","false");document.getElementById("close").focus();
+  $("#add").onclick=()=>{addCart(p,1);closeP()};
+  body.classList.add("open");drawer.setAttribute("aria-hidden","false");$("#close").focus();
 }
 function closeP(){body.classList.remove("open");drawer.setAttribute("aria-hidden","true")}
-function addCart(p,n){cart+=n;document.getElementById("count").textContent=cart;toast(`${p.name} (${p.tag}) added to your basket`)}
-document.getElementById("close").onclick=closeP;document.getElementById("scrim").onclick=closeP;
-document.getElementById("cartBtn").onclick=()=>toast(cart?`${cart} item${cart>1?"s":""} in your basket`:"Your basket is empty");
-function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),2400)}
+function addCart(p,n){cart+=n;$("#count").textContent=cart;toast(`${p.name} (${p.tag}) added to your basket`)}
+$("#close").onclick=closeP;$("#scrim").onclick=closeP;
+$("#cartBtn").onclick=()=>toast(cart?`${cart} item${cart>1?"s":""} in your basket`:"Your basket is empty");
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),2400)}
