@@ -229,9 +229,15 @@ addEventListener("keydown",e=>{if(e.key==="Escape")closeP();if(document.body.cla
 const body=document.body,dBody=$("#dBody"),drawer=$("#drawer");
 function openP(p){
   const c=p.set==="cream",rows=pairs(p.facts).map(([k,v])=>`<li><span>${k}</span><span>${v}</span></li>`).join("");
-  const views=[{n:c?"Tubes":"Packet",im:c?p.detail:[p.front,p.back]}];
-  if(c)views.push({n:"Box",im:[p.front,p.back]});
-views.push({n:c?"Photo":"Seeds",im:[p.photo],opt:1});
+const views = c
+  ? [{n:"Tubes",im:p.detail}]
+  : [
+      {n:"Seeds",im:[p.photo]},
+      {n:"Packet",im:[p.front,p.back]}
+    ];
+
+if(c)views.push({n:"Box",im:[p.front,p.back]});
+if(c)views.push({n:"Photo",im:[p.photo],opt:1});
   dBody.innerHTML=`<div class="dg"><div class="gal"><div class="gstage"></div><div class="tabs"></div></div>
   <div class="info"><span class="small">${c?"Hand care":"Seeds"} (${p.tag})</span><h3>${p.name}</h3><div class="price2">$${p.price.toFixed(2)}</div><p class="lede">${p.blurb}</p>
   <div class="buy"><span class="qty"><button aria-label="Fewer">−</button><output>1</output><button aria-label="More">+</button></span><button class="go" id="add">Add to basket</button></div>
