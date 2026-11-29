@@ -5,9 +5,10 @@
    Prices are placeholders. */
 const img=(folder,id,side)=>`images/${folder}/${id}-${side}.jpg`;
 const growing="Sunlight|6–8 hours of direct sun daily|Water|Keep soil consistently moist|Container|3–5 gallon pot with drainage|Growing time|About 60–75 days";
-const seed=(id,name,blurb)=>({set:"seed",id,name:name+" Seeds",tag:"50 pcs",price:4.5,front:img("seeds",id,"front"),back:img("seeds",id,"back"),blurb,facts:growing});
+const seed=(id,name,blurb)=>({set:"seed",id,name:name+" Seeds",tag:"50 pcs",price:4.5,photo:img("seeds",id,"photo"),front:img("seeds",id,"front"),back:img("seeds",id,"back"),blurb,facts:growing});
 const creamBlurb="Designed to moisturize and soften dry hands after a day spent tending to your plants. A daily gardening essential, made for green thumbs and city growers alike.";
 const cf="Net weight|2 oz / 57 g|How to use|Massage a small amount into clean, dry hands|Key ingredients|Shea butter, aloe leaf juice, jojoba oil|Made in|New York City";
+const ING="Aqua (Water), Glycerin, Butyrospermum Parkii (Shea) Butter, Cetearyl Alcohol, Caprylic/Capric Triglyceride, Aloe Barbadensis Leaf Juice, Glyceryl Stearate, Ceteareth-20, Simmondsia Chinensis (Jojoba) Seed Oil, Panthenol, Tocopherol (Vitamin E), Allantoin, Phenoxyethanol, Ethylhexylglycerin, Parfum (Fragrance).";
 const DATA={
  seed:[seed("tomato","Cherry Tomato","Bring a little summer into your apartment with these sweet, juicy cherry tomatoes."),
   seed("cucumber","Cucumber","Grow your own crisp, refreshing cucumbers without leaving the city."),
@@ -22,7 +23,7 @@ const DATA={
   seed("mint","Mint","Fresh, fragrant, and wonderfully easy to grow. A breath of fresh air for your apartment garden."),
   seed("rosemary","Rosemary","Bring a little evergreen into your apartment with this fragrant Mediterranean herb.")],
  cream:[["strawberry","Strawberry"],["apple","Apple"],["blue-bloom","Blue Bloom"]]
-  .map(([id,v])=>({set:"cream",id,name:"Gardener’s Hand Cream",tag:v,price:18,front:img("cream",id,"front"),back:img("cream",id,"back"),sideR:img("cream",id,"side-right"),detail:[img("cream",id,"tube-front"),img("cream",id,"tube-back")],sideL:img("cream",id,"side-left"),blurb:creamBlurb,facts:cf}))
+  .map(([id,v])=>({set:"cream",id,name:"Gardener’s Hand Cream",tag:v,price:18,front:img("cream",id,"front"),back:img("cream",id,"back"),sideR:img("cream",id,"side-right"),photo:img("cream",id,"photo"),detail:[`images/cream/${id}-tube-front.png`,`images/cream/${id}-tube-back.png`],sideL:img("cream",id,"side-left"),blurb:creamBlurb,facts:cf,ingr:ING}))
 };
 /* width / height of the front image for each shelf */
 const SPEC={seed:{r:490/700},cream:{r:280/650}};
@@ -35,9 +36,12 @@ const WHEEL_SPEED=.0035;// scroll sensitivity
 const EASE_SPEED=9;     // higher = snappier glide
 const $=(s,r=document)=>r.querySelector(s),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
 
+/* critically damped spring: smooth, no overshoot */
+function sd(o,k,t,st,dt){const v=k+"V",w=2/st,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),c=o[k]-t,tmp=((o[v]||0)+w*c)*dt;o[v]=((o[v]||0)-w*tmp)*e;o[k]=t+(c+tmp)*e}
+const pairs=s=>{const f=s.split("|"),o=[];for(let i=0;i<f.length;i+=2)o.push([f[i],f[i+1]]);return o};
 /* Builds one real 3D box: front, back, left side, right side. */
 function buildBox(p,spec,H){
-  const W=H*spec.r,T=p.set==="cream"?W*.864:Math.max(5,W*.045);
+  const W=H*spec.r,T=p.set==="cream"?W*.864:Math.min(3.5,Math.max(2.5,W*.02));
   const el=document.createElement("div");el.className="it";
   el.style.cssText=`width:${W}px;height:${H}px;margin-left:${-W/2}px;transform-origin:50% 50% ${-T/2}px`;
   const side=(c,src)=>`<div class="s ${c}" style="width:${T}px;${src?`background:url('${src}') center/100% 100%`:""}"></div>`;
@@ -51,7 +55,7 @@ function buildBox(p,spec,H){
 class Shelf{
   constructor(el){
     this.el=el;this.k=el.dataset.set;this.list=DATA[this.k];this.n=this.list.length;
-    this.pos=0;this.target=0;this.hov=-1;this.cur=-1;this.moved=false;
+    this.pos=0;this.target=0;this.rv=0;this.rvT=0;this.hov=-1;this.cur=-1;this.moved=false;
     el.innerHTML=`<div class="titles"></div><div class="stage"><div class="floor"></div><div class="items"></div>
       <div class="pills"><button data-a="d">+ Details +</button><button data-a="flip">+ Turn over +</button></div></div>
       <div class="foot"><span class="small"><span class="arrows"><button data-a="prev" aria-label="Previous">←</button><button data-a="next" aria-label="Next">→</button></span> <span class="curname"></span></span>
@@ -91,26 +95,26 @@ class Shelf{
   go(i){this.target=clamp(i,0,this.n-1);this.o.forEach((b,j)=>{if(j!==this.target)b.fl=0})}
   tick(dt){
     const k=1-Math.exp(-dt*EASE_SPEED),kh=1-Math.exp(-dt*12),kf=1-Math.exp(-dt*6);
-    this.pos+=(this.target-this.pos)*k;
+    sd(this,"pos",this.target,3.2/EASE_SPEED,dt);sd(this,"rv",this.rvT,1.1,dt);
     const rad=SPINE_ANGLE*Math.PI/180;
     this.o.forEach((b,i)=>{
       const d=i-this.pos,ad=Math.abs(d),s=Math.sign(d),m=ease(Math.min(ad,1));
-      b.h+=((this.hov===i&&ad>.05?1:0)-b.h)*kh;b.flip+=(b.fl-b.flip)*kf;
+      sd(b,"h",this.hov===i&&ad>.05?1:0,.18,dt);sd(b,"flip",b.fl,.45,dt);
       const spine=b.T*Math.sin(rad)+b.W*Math.cos(rad);
       const x=s*(m*(b.W/2+spine/2+SPINE_GAP)+Math.max(ad-1,0)*(spine+SPINE_GAP));
       const rot=s*m*(SPINE_ANGLE-b.h*22);
-      const z=(1-m)*110-m*60+b.h*60+b.flip*130-Math.max(ad-1,0)*10;
-      b.el.style.transform=`translate3d(${x}px,0,${z}px) rotateY(${rot}deg) scale(${1+b.flip*.05})`;
+      const rr=1-ease(clamp(this.rv*(1+this.n*.05)-i*.05,0,1)),z=(1-m)*110-m*60+b.h*60+b.flip*130-Math.max(ad-1,0)*10-rr*900;
+      b.el.style.transform=`translate3d(${x}px,${rr*40}px,${z}px) rotateY(${rot}deg) scale(${1+b.flip*.05})`;
       b.box.style.transform=`rotateY(${b.flip*180}deg)`;
       b.el.style.setProperty("--br",1-m*.2+b.h*.12);
-      b.el.style.visibility=ad>6?"hidden":"visible";
+      b.el.style.visibility=ad>6||rr>.985?"hidden":"visible";
     });
     const f=clamp(Math.floor(this.pos),0,this.n-1),g=Math.min(f+1,this.n-1),fr=clamp(this.pos-f,0,1);
     const ca=lerp(this.c[f],this.c[g],fr);
     this.ts.forEach((t,i)=>{const ad=Math.abs(i-this.pos);
       t.style.transform=`translateX(${this.c[i]-ca-this.tw[i]/2}px)`;t.style.opacity=ad>3?0:1-.72*Math.min(ad,1);t.classList.toggle("fade",ad>.5)});
     const idx=clamp(Math.round(this.pos),0,this.n-1);
-    if(idx!==this.cur){this.cur=idx;const p=this.list[idx];$(".curname",this.el).textContent=`${p.name} (${p.tag})`;$(".price",this.el).textContent=`$${p.price.toFixed(2)}`}
+    if(idx!==this.cur){this.cur=idx;const p=this.list[idx];$(".curname",this.el).textContent=`${String(idx+1).padStart(2,"0")} / ${String(this.n).padStart(2,"0")}   ${p.name} (${p.tag})`;$(".price",this.el).textContent=`$${p.price.toFixed(2)}`}
   }
 }
 
@@ -123,7 +127,7 @@ addEventListener("mousemove",e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerH
 function introTick(t,dt){
   smx+=(mx-smx)*(1-Math.exp(-dt*4));smy+=(my-smy)*(1-Math.exp(-dt*4));
   const e=ease(clamp((t-t0)/2,0,1)),p=clamp(scrollY/innerHeight,0,1);
-  ib.flip+=(ib.fl-ib.flip)*(1-Math.exp(-dt*6));
+  sd(ib,"flip",ib.fl,.45,dt);
   const ry=lerp(105,-24,e)+smx*18+p*75,rx=-smy*6,y=Math.sin(t*1.3)*7*e,z=lerp(-500,60,e)+ib.flip*100,s=lerp(.7,1,e)*(1-.3*p);
   ib.el.style.transform=`translate3d(${-p*innerWidth*.1}px,${y}px,${z}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${s})`;
   ib.box.style.transform=`rotateY(${ib.flip*180}deg)`;
@@ -139,7 +143,7 @@ document.fonts&&document.fonts.ready.then(()=>shelves.forEach(s=>s.measure()));
 
 /* keyboard + nav highlight */
 let active=shelves[0];
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){active=shelves.find(s=>s.el===e.target)||active;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){active=shelves.find(s=>s.el===e.target)||active;active.rvT=1;
   document.querySelectorAll(".sub a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id))}}),{threshold:.6});
 shelves.forEach(s=>io.observe(s.el));
 addEventListener("keydown",e=>{if(e.key==="Escape")closeP();if(document.body.classList.contains("open"))return;
@@ -150,13 +154,29 @@ addEventListener("keydown",e=>{if(e.key==="Escape")closeP();if(document.body.cla
 /* drawer + basket */
 const body=document.body,dBody=$("#dBody"),drawer=$("#drawer");
 function openP(p){
-  const f=p.facts.split("|"),rows=[];for(let i=0;i<f.length;i+=2)rows.push(`<li><span>${f[i]}</span><span>${f[i+1]}</span></li>`);
-  dBody.innerHTML=`<div class="views">${(p.detail||[p.front,p.back]).filter(Boolean).map(s=>`<img src="${s}" alt="${p.name} packaging">`).join("")}</div><h3>${p.name}</h3><div class="small">(${p.tag}) · $${p.price.toFixed(2)}</div><p>${p.blurb}</p><ul class="facts">${rows.join("")}</ul><button class="go" id="add">Add to basket</button>`;
-  $("#add").onclick=()=>{addCart(p,1);closeP()};
+  const c=p.set==="cream",rows=pairs(p.facts).map(([k,v])=>`<li><span>${k}</span><span>${v}</span></li>`).join("");
+  const views=[{n:c?"Tubes":"Packet",im:c?p.detail:[p.front,p.back]}];
+  if(c)views.push({n:"Box",im:[p.front,p.back]});
+  views.push({n:"Photo",im:[p.photo],opt:1});
+  dBody.innerHTML=`<div class="dg"><div class="gal"><div class="gstage"></div><div class="tabs"></div></div>
+  <div class="info"><span class="small">${c?"Hand care":"Seeds"} (${p.tag})</span><h3>${p.name}</h3><div class="price2">$${p.price.toFixed(2)}</div><p class="lede">${p.blurb}</p>
+  <div class="buy"><span class="qty"><button aria-label="Fewer">−</button><output>1</output><button aria-label="More">+</button></span><button class="go" id="add">Add to basket</button></div>
+  <details open><summary>${c?"Details":"Growing guide"}</summary><ul class="facts">${rows}</ul></details>
+  ${p.ingr?`<details><summary>Ingredients</summary><p class="ingr">${p.ingr}</p></details>`:""}
+  <details><summary>Made in New York City</summary><p class="ingr">Proudly made in New York City, for the gardeners who make the city a little greener. Questions? help@thegardenstore.com</p></details></div></div>`;
+  [...dBody.querySelectorAll(".info>*")].forEach((e,i)=>e.style.setProperty("--i",i));
+  const gs=$(".gstage",dBody),tabs=$(".tabs",dBody);
+  const show=(v,btn)=>{gs.style.animation="none";void gs.offsetWidth;gs.style.animation="";gs.className="gstage "+(v.n==="Tubes"?"tubes":v.im.length===1?"one":"");
+    gs.innerHTML=v.im.map(s=>`<img src="${s}" alt="${p.name}">`).join("");[...tabs.children].forEach(x=>x.classList.toggle("on",x===btn))};
+  const tab=v=>{const x=document.createElement("button");x.textContent=v.n;x.onclick=()=>show(v,x);tabs.appendChild(x);return x};
+  views.forEach((v,i)=>{if(!v.opt){const x=tab(v);if(!i)show(v,x)}else{const im=new Image();im.onload=()=>tab(v);im.src=v.im[0]}});
+  let q=1;const out=$("output",dBody),bt=dBody.querySelectorAll(".qty button");
+  bt[0].onclick=()=>{q=Math.max(1,q-1);out.textContent=q};bt[1].onclick=()=>{q++;out.textContent=q};
+  $("#add").onclick=()=>{addCart(p,q);closeP()};
   body.classList.add("open");drawer.setAttribute("aria-hidden","false");$("#close").focus();
 }
 function closeP(){body.classList.remove("open");drawer.setAttribute("aria-hidden","true")}
-function addCart(p,n){cart+=n;$("#count").textContent=cart;toast(`${p.name} (${p.tag}) added to your basket`)}
+function addCart(p,n){cart+=n;const cb=$("#cartBtn");cb.classList.remove("bump");void cb.offsetWidth;cb.classList.add("bump");$("#count").textContent=cart;toast(`${p.name} (${p.tag}) added to your basket`)}
 $("#close").onclick=closeP;$("#scrim").onclick=closeP;
 $("#cartBtn").onclick=()=>toast(cart?`${cart} item${cart>1?"s":""} in your basket`:"Your basket is empty");
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),2400)}
