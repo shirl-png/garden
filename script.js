@@ -26,8 +26,7 @@ const DATA={
   .map(([id,v])=>({set:"cream",id,name:"Gardener’s Hand Cream",tag:v,price:18,front:img("cream",id,"front"),back:img("cream",id,"back"),sideR:img("cream",id,"side-right"),photo:img("cream",id,"photo"),detail:[`images/cream/${id}-tube-front.png`,`images/cream/${id}-tube-back.png`],sideL:img("cream",id,"side-left"),blurb:creamBlurb,facts:cf,ingr:ING}))
 };
 /* width / height of the front image for each shelf */
-const SPEC={seed:{r:490/700},cream:{r:280/650}};
-
+const SPEC={seed:{r:980/1520},cream:{r:280/650}};
 let cart=0;
 /* ---- TUNING: change these to adjust the feel ---- */
 const SPINE_ANGLE=80;   // how far side packs turn away (deg)
