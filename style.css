@@ -134,3 +134,36 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";transiti
 .gstage.seed-gallery img {
   box-shadow: none !important;
 }
+
+/* ===== personality layer: colour rooms, floor, grain, tinted chrome ===== */
+:root{--paper:#f6f0e2;--forest:#1e4d2b;--coral:#f2a48c}
+body{background:var(--paper)}
+/* film grain over everything */
+body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.12;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .12 0 0 0 0 .08 1.6 0 0 0 -.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* each shelf is a room painted in the colour of the product in front (theme.js sets --wall) */
+.intro,.shelf{background:var(--wall,var(--paper))}
+.intro::before,.shelf::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(65% 55% at 50% 46%,rgba(255,255,255,.5),transparent 70%)}
+.shelf .floor{bottom:-84px;height:calc(36% + 84px);
+ background:linear-gradient(180deg,color-mix(in srgb,var(--wall,#ddd) 90%,#1e3a26),color-mix(in srgb,var(--wall,#ddd) 76%,#1e3a26));
+ box-shadow:inset 0 16px 28px -16px rgba(20,35,20,.35)}
+/* header takes on the colour of whatever is under it */
+.top{background:color-mix(in srgb,var(--chrome,#f6f0e2) 84%,transparent)}
+.top,.top a,.top button{color:var(--chrome-ink,#1e4d2b);transition:color .4s}
+.top .bar{border-bottom-color:color-mix(in srgb,var(--chrome-ink,#1e4d2b) 40%,transparent)}
+/* story chapters */
+.sp2{background:#cfe0b5}
+.sp4{background:#f1dfb0}
+.sp5{background:var(--forest);color:var(--paper)}
+.sp5 .st-cta{background:var(--paper);color:var(--forest)}
+.sp5 .st-cta:hover{background:var(--coral);color:var(--forest)}
+.seal{position:absolute;right:5vw;bottom:7vh;width:clamp(110px,14vw,190px);height:auto;fill:currentColor;pointer-events:none}
+.seal text{font:600 10.5px var(--body);letter-spacing:.12em;text-transform:uppercase}
+@media(max-width:800px){.seal{width:92px;bottom:4vh}}
+/* footer closes the loop on the hero colour */
+.end{background:var(--coral);color:var(--forest);border-top:0}
+.end a{color:inherit}
+/* details drawer picks up the product colour */
+.drawer{background:linear-gradient(color-mix(in srgb,var(--tint,#f7f7f2) 42%,#fbf8ee),color-mix(in srgb,var(--tint,#ecede5) 70%,#f3efe2))}
+.gstage{background:radial-gradient(70% 60% at 50% 40%,color-mix(in srgb,var(--tint,#fff) 25%,#fff),color-mix(in srgb,var(--tint,#dde1d2) 80%,#e8e8dc))}
+.go{background:var(--forest)}
