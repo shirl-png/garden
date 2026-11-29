@@ -240,7 +240,7 @@ views.push({n:c?"Photo":"Seeds",im:[p.photo],opt:1});
   <details><summary>Made in New York City</summary><p class="ingr">Proudly made in New York City, for the gardeners who make the city a little greener. Questions? help@thegardenstore.com</p></details></div></div>`;
   [...dBody.querySelectorAll(".info>*")].forEach((e,i)=>e.style.setProperty("--i",i));
   const gs=$(".gstage",dBody),tabs=$(".tabs",dBody);
-  const show=(v,btn)=>{gs.style.animation="none";void gs.offsetWidth;gs.style.animation="";gs.className="gstage "+(v.n==="Tubes"?"tubes":v.im.length===1?"one":"");
+  const show=(v,btn)=>{gs.style.animation="none";void gs.offsetWidth;gs.style.animation="";gs.className="gstage "+(v.n==="Tubes"?"tubes":!c?"seed-gallery":v.im.length===1?"one":"");
     gs.innerHTML=v.im.map(s=>`<img src="${s}" alt="${p.name}">`).join("");[...tabs.children].forEach(x=>x.classList.toggle("on",x===btn))};
   const tab=v=>{const x=document.createElement("button");x.textContent=v.n;x.onclick=()=>show(v,x);tabs.appendChild(x);return x};
   views.forEach((v,i)=>{if(!v.opt){const x=tab(v);if(!i)show(v,x)}else{const im=new Image();im.onload=()=>tab(v);im.src=v.im[0]}});
