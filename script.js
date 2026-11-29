@@ -5,8 +5,7 @@
    Prices are placeholders. */
 const img=(folder,id,side)=>`images/${folder}/${id}-${side}.jpg`;
 const growing="Sunlight|6–8 hours of direct sun daily|Water|Keep soil consistently moist|Container|3–5 gallon pot with drainage|Growing time|About 60–75 days";
-const seed=(id,name,blurb)=>({set:"seed",id,name:name+" Seeds",tag:"50 pcs",price:4.5,photo:img("seeds",id,"photo"),front:img("seeds",id,"front"),back:img("seeds",id,"back"),blurb,facts:growing});
-const creamBlurb="Designed to moisturize and soften dry hands after a day spent tending to your plants. A daily gardening essential, made for green thumbs and city growers alike.";
+const seed=(id,name,blurb)=>({set:"seed",id,name:name+" Seeds",tag:"50 pcs",price:4.5,photo:`images/seeds/${id}-seeds.png`,front:img("seeds",id,"front"),back:img("seeds",id,"back"),blurb,facts:growing});const creamBlurb="Designed to moisturize and soften dry hands after a day spent tending to your plants. A daily gardening essential, made for green thumbs and city growers alike.";
 const cf="Net weight|2 oz / 57 g|How to use|Massage a small amount into clean, dry hands|Key ingredients|Shea butter, aloe leaf juice, jojoba oil|Made in|New York City";
 const ING="Aqua (Water), Glycerin, Butyrospermum Parkii (Shea) Butter, Cetearyl Alcohol, Caprylic/Capric Triglyceride, Aloe Barbadensis Leaf Juice, Glyceryl Stearate, Ceteareth-20, Simmondsia Chinensis (Jojoba) Seed Oil, Panthenol, Tocopherol (Vitamin E), Allantoin, Phenoxyethanol, Ethylhexylglycerin, Parfum (Fragrance).";
 const DATA={
@@ -232,7 +231,7 @@ function openP(p){
   const c=p.set==="cream",rows=pairs(p.facts).map(([k,v])=>`<li><span>${k}</span><span>${v}</span></li>`).join("");
   const views=[{n:c?"Tubes":"Packet",im:c?p.detail:[p.front,p.back]}];
   if(c)views.push({n:"Box",im:[p.front,p.back]});
-  views.push({n:"Photo",im:[p.photo],opt:1});
+views.push({n:c?"Photo":"Seeds",im:[p.photo],opt:1});
   dBody.innerHTML=`<div class="dg"><div class="gal"><div class="gstage"></div><div class="tabs"></div></div>
   <div class="info"><span class="small">${c?"Hand care":"Seeds"} (${p.tag})</span><h3>${p.name}</h3><div class="price2">$${p.price.toFixed(2)}</div><p class="lede">${p.blurb}</p>
   <div class="buy"><span class="qty"><button aria-label="Fewer">−</button><output>1</output><button aria-label="More">+</button></span><button class="go" id="add">Add to basket</button></div>
