@@ -181,3 +181,15 @@ body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opa
 .ourstory .sp1 .st-bg{display:none}
 .ourstory .sp1 .st-txt{text-shadow:none}
 @media(prefers-reduced-motion:reduce){.stat{opacity:1;animation:none!important}}
+/* ===== scenes: art + plants share one box; perf ===== */
+.scenebox{position:absolute;left:0;right:0;bottom:0;height:clamp(300px,29vw,48vh);pointer-events:none;contain:layout paint}
+.scenebox.story{height:clamp(320px,34vw,50vh)}
+.scenebox>.scene.scene{position:absolute;inset:0;width:100%;height:100%}
+.scenebox>.stat{will-change:opacity;transform:translateZ(0)}   /* filtered art is painted once, then cached */
+
+/* glow is now a real element, so changing its colour doesn't restyle the whole section */
+.intro::before,.shelf::before{content:none}
+.glow{position:absolute;left:50%;top:50%;width:min(64vh,580px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+ background:radial-gradient(closest-side,var(--wall,transparent),transparent)}
+.shelf>.glow{top:55%}
+.intro>.glow{opacity:calc(1 - var(--p,0))}
