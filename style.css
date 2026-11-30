@@ -160,8 +160,8 @@ body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opa
 .gp .lf,.gp .fl,.gp .fr{transform:scale(0);transform-box:fill-box}
 .gp .lf{transform-origin:0 50%}
 .gp .fl,.gp .fr{transform-origin:50% 50%}
-.gp.go .stem,.in .gp .stem{animation:draw var(--t,2.2s) cubic-bezier(.45,0,.25,1) forwards;animation-delay:calc(var(--d,0)*1s)}
-.gp.go .lf,.gp.go .fl,.gp.go .fr,.in .gp .lf,.in .gp .fl,.in .gp .fr{animation:pop .7s cubic-bezier(.3,1.5,.5,1) forwards;animation-delay:calc(var(--d,0)*1s)}
+.gp.run .stem,.in .gp .stem{animation:draw var(--t,2.2s) cubic-bezier(.45,0,.25,1) forwards;animation-delay:calc(var(--d,0)*1s)}
+.gp.run .lf,.gp.run .fl,.gp.run .fr,.in .gp .lf,.in .gp .fl,.in .gp .fr{animation:pop .7s cubic-bezier(.3,1.5,.5,1) forwards;animation-delay:calc(var(--d,0)*1s)}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes pop{to{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.gp .stem{stroke-dashoffset:0!important;animation:none!important}.gp .lf,.gp .fl,.gp .fr{transform:none!important;animation:none!important}}
