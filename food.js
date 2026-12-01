@@ -11,7 +11,7 @@ const TILT=32;         // how far a bottle turns to follow the mouse (deg)
 const GLASS_TINT=0xeaf4ef; // glass tint (clear). Try 0xcfe6d6 for a faint green
 const THREE_URL="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 const blurb="A gentle, all-purpose liquid plant food concentrate for houseplants, herbs, and window-box vegetables. Dispensed from a dropper bottle, so a little goes a long way.";
-const facts="Volume|4 fl oz (118 ml)|Type|All-purpose liquid concentrate|Use|Dilute in water before watering|Made in|New York City";
+const facts="Volume|4 fl oz (118 ml)|Type|All-purpose liquid concentrate|Use|Dilute in water before watering";
 DATA.food=[["blossom","Blossom"],["leaf","Leaf"]].map(([id,v])=>({set:"food",id,name:"Plant Food",tag:v,price:14,liquid:id==="blossom"?0xe6a9a2:0xbfd68f,label:`images/food/${id}-label.jpg`,blurb,facts}));
 SPEC.food={r:.34};   // bottle width / height
 
@@ -141,8 +141,7 @@ openP=function(p){
   dBody.innerHTML=`<div class="dg"><div class="gal"><div class="gstage"></div><div class="tabs"></div></div>
   <div class="info"><span class="small">Plant care (${p.tag})</span><h3>${p.name}</h3><div class="price2">$${p.price.toFixed(2)}</div><p class="lede">${p.blurb}</p>
   <div class="buy"><span class="qty"><button aria-label="Fewer">−</button><output>1</output><button aria-label="More">+</button></span><button class="go" id="add">Add to basket</button></div>
-  <details open><summary>Details</summary><ul class="facts">${rows}</ul></details>
-  <details><summary>Made in New York City</summary><p class="ingr">Proudly made in New York City, for the gardeners who make the city a little greener. Questions? help@thegardenstore.com</p></details></div></div>`;
+  <h4 class="sec">Details</h4><ul class="facts">${rows}</ul></div></div>`;
   [...dBody.querySelectorAll(".info>*")].forEach((e,i)=>e.style.setProperty("--i",i));
   const gs=$(".gstage",dBody),tabs=$(".tabs",dBody);
   const views=[{n:"Bottle",cls:"",html:THREE?`<div class="bv3"></div><span class="small hint">Drag to turn</span>`:`<div class="bv">${bottleSVG()}<div class="lbl"><img src="${p.label}" alt="${p.name} (${p.tag})"></div></div>`,after:THREE&&(()=>viewer(p,gs))},

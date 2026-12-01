@@ -6,7 +6,7 @@
 const img=(folder,id,side)=>`images/${folder}/${id}-${side}.jpg`;
 const growing="Sunlight|6–8 hours of direct sun daily|Water|Keep soil consistently moist|Container|3–5 gallon pot with drainage|Growing time|About 60–75 days";
 const seed=(id,name,blurb)=>({set:"seed",id,name:name+" Seeds",tag:"50 pcs",price:4.5,photo:`images/seeds/${id}-seeds.png`,front:img("seeds",id,"front"),back:img("seeds",id,"back"),blurb,facts:growing});const creamBlurb="Designed to moisturize and soften dry hands after a day spent tending to your plants. A daily gardening essential, made for green thumbs and city growers alike.";
-const cf="Net weight|2 oz / 57 g|How to use|Massage a small amount into clean, dry hands|Key ingredients|Shea butter, aloe leaf juice, jojoba oil|Made in|New York City";
+const cf="Net weight|2 oz / 57 g|How to use|Massage a small amount into clean, dry hands|Key ingredients|Shea butter, aloe leaf juice, jojoba oil";
 const ING="Aqua (Water), Glycerin, Butyrospermum Parkii (Shea) Butter, Cetearyl Alcohol, Caprylic/Capric Triglyceride, Aloe Barbadensis Leaf Juice, Glyceryl Stearate, Ceteareth-20, Simmondsia Chinensis (Jojoba) Seed Oil, Panthenol, Tocopherol (Vitamin E), Allantoin, Phenoxyethanol, Ethylhexylglycerin, Parfum (Fragrance).";
 const DATA={
  seed:[seed("tomato","Cherry Tomato","Bring a little summer into your apartment with these sweet, juicy cherry tomatoes."),
@@ -113,7 +113,7 @@ class Shelf{
     this.ts.forEach((t,i)=>{const ad=Math.abs(i-this.pos);
       t.style.transform=`translateX(${this.c[i]-ca-this.tw[i]/2}px)`;t.style.opacity=ad>3?0:1-.72*Math.min(ad,1);t.classList.toggle("fade",ad>.5)});
     const idx=clamp(Math.round(this.pos),0,this.n-1);
-    if(idx!==this.cur){this.cur=idx;const p=this.list[idx];$(".curname",this.el).textContent=`${String(idx+1).padStart(2,"0")} / ${String(this.n).padStart(2,"0")}   ${p.name} (${p.tag})`;$(".price",this.el).textContent=`$${p.price.toFixed(2)}`}
+    if(idx!==this.cur){this.cur=idx;const p=this.list[idx];$(".curname",this.el).textContent=`${p.name} (${p.tag})`;$(".price",this.el).textContent=`$${p.price.toFixed(2)}`}
   }
 }
 
@@ -241,9 +241,8 @@ if(c)views.push({n:"Photo",im:[p.photo],opt:1});
   dBody.innerHTML=`<div class="dg"><div class="gal"><div class="gstage"></div><div class="tabs"></div></div>
   <div class="info"><span class="small">${c?"Hand care":"Seeds"} (${p.tag})</span><h3>${p.name}</h3><div class="price2">$${p.price.toFixed(2)}</div><p class="lede">${p.blurb}</p>
   <div class="buy"><span class="qty"><button aria-label="Fewer">−</button><output>1</output><button aria-label="More">+</button></span><button class="go" id="add">Add to basket</button></div>
-  <details open><summary>${c?"Details":"Growing guide"}</summary><ul class="facts">${rows}</ul></details>
-  ${p.ingr?`<details><summary>Ingredients</summary><p class="ingr">${p.ingr}</p></details>`:""}
-  <details><summary>Made in New York City</summary><p class="ingr">Proudly made in New York City, for the gardeners who make the city a little greener. Questions? help@thegardenstore.com</p></details></div></div>`;
+  <h4 class="sec">${c?"Details":"Growing guide"}</h4><ul class="facts">${rows}</ul>
+  ${p.ingr?`<h4 class="sec">Ingredients</h4><p class="ingr">${p.ingr}</p>`:""}</div></div>`;
   [...dBody.querySelectorAll(".info>*")].forEach((e,i)=>e.style.setProperty("--i",i));
   const gs=$(".gstage",dBody),tabs=$(".tabs",dBody);
   const show=(v,btn)=>{gs.style.animation="none";void gs.offsetWidth;gs.style.animation="";gs.className="gstage "+(v.n==="Tubes"?"tubes":!c?"seed-gallery":v.im.length===1?"one":"");

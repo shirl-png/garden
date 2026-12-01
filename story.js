@@ -7,12 +7,12 @@
 const COPY={
   intro:{label:"[ Our story ]",title:"A greener city, one windowsill at a time",
     text:"The Garden Store is a small shop in New York City for people who grow things in small spaces: windowsills, fire escapes, rooftops and window boxes."},
-  start:{label:"[ 01 — It starts small ]",title:"You don’t need a backyard",
+  start:{label:"[ It starts small ]",title:"You don’t need a backyard",
     text:"A sunny window, a pot of soil and a little patience is enough to begin. Every seed packet we make is written with the city in mind, with a simple growing guide and a short poem on the back."},
-  shop:{label:"[ 02 — Visit ]",title:"Come say hello",
+  shop:{label:"[ Visit ]",title:"Come say hello",
     text:"We’re at 125 Orchard Street, New York, NY 10002. Stop by with your questions, or write to us at help@thegardenstore.com.",},
-  end:{title:"Proudly made in New York City",
-    text:"For the gardeners who make the city a little greener.",cta:"Shop the shelves ↑"}
+  end:{title:"Come grow with us",
+    text:"Seeds, hand cream and plant food for windowsills and window boxes.",cta:"Shop the shelves ↑"}
 };
 const IMG="images/story/";
 
@@ -59,7 +59,7 @@ wrap.innerHTML=`
 <section class="sp sp1"><div class="st-bg"><img src="${IMG}city.jpg" alt="Aerial view of Manhattan and Central Park"></div>
   <div class="st-txt"><span class="small rv">${COPY.intro.label}</span><h2 class="rv" style="--d:1">${COPY.intro.title}</h2><p class="rv" style="--d:2">${COPY.intro.text}</p></div></section>
 ${row("sp2",COPY.start,"seedlings","Illustration of seedlings growing in terracotta pots",.7)}
-${row("sp4",COPY.shop,"shop","Watercolor illustration of a brick shopfront",.6)}
+${row("sp4 flip",COPY.shop,"shop","Watercolor illustration of a brick shopfront",.6)}
 <section class="sp sp5"><div class="st-txt"><h2 class="rv">${COPY.end.title}</h2><p class="rv" style="--d:1">${COPY.end.text}</p><a class="st-cta rv" style="--d:2" href="#seeds">${COPY.end.cta}</a></div></section>`;
 $("#visit").before(wrap);
 

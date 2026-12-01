@@ -193,3 +193,40 @@ body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opa
  background:radial-gradient(closest-side,var(--wall,transparent),transparent)}
 .shelf>.glow{top:55%}
 .intro>.glow{opacity:calc(1 - var(--p,0))}
+
+/* ===== simplify: readability, calmer product page, varied story layouts ===== */
+body::after{opacity:.05}
+/* front page: text always sits on white */
+.lead{text-shadow:0 0 22px #fff,0 0 8px #fff,0 0 2px #fff}
+.intro .foot{left:0;right:0;bottom:0;padding:12px 22px;background:#fff;z-index:3}
+.intro .scene{bottom:44px}
+.scene.hero{height:clamp(240px,26vw,40vh)}
+.scene.story{height:clamp(240px,27vw,40vh)}
+.ourstory .sp1 .st-txt{text-shadow:0 0 18px #fff,0 0 6px #fff}
+/* product page: flat, quiet, no accordions or staggered fades */
+.scrim{backdrop-filter:none}
+.drawer{width:min(960px,100%);background:#fbfaf6;padding:22px 36px 44px;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.dg{grid-template-columns:1fr 1fr;gap:44px;margin-top:18px}
+.gstage{background:#f1efe8;border-radius:0;animation:none;padding:26px}
+.info>*{opacity:1;transform:none;transition:none}
+.info h3{font-size:clamp(1.7rem,2.5vw,2.3rem);margin:8px 0 6px}
+.price2{font-family:var(--body);font-size:1.05rem;margin:0 0 14px}
+.lede{margin:0 0 4px}
+.buy{margin:20px 0 6px;gap:10px}
+.qty{border-radius:0}.qty button{height:42px}
+.go{border-radius:0;padding:12px 28px}.go:hover{transform:none}
+.sec{font:inherit;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;font-weight:400;opacity:.6;margin:26px 0 6px}
+.facts{margin:0}.facts li{border-bottom:1px solid rgba(32,42,31,.15);padding:8px 0}
+.ingr{padding:0;margin:0;font-size:.92rem;opacity:.85}
+.tabs button{opacity:.55}
+/* our story: each chapter is laid out differently */
+.ourstory .sp2 .st-grid{grid-template-columns:6fr 5fr;gap:6vw}
+.ourstory .sp2 .st-fig img{max-height:72vh}
+.ourstory .sp4 .st-grid{grid-template-columns:5fr 4fr;gap:8vw;align-items:end}
+.ourstory .sp4 .st-fig{justify-self:end;width:min(100%,380px);margin-bottom:6vh}
+.ourstory .sp4 .st-txt{align-self:center;max-width:46ch}
+.ourstory .sp5{text-align:left;justify-content:flex-start;align-items:flex-end;padding-bottom:12vh}
+.ourstory .sp5 .st-txt{margin:0;max-width:900px}
+.ourstory .sp5 .st-txt h2{font-size:clamp(2.8rem,8vw,7.5rem);line-height:.98}
+.ourstory .sp5 .st-txt p{margin-left:0}
+@media(max-width:800px){.dg{grid-template-columns:1fr}.ourstory .sp2 .st-grid,.ourstory .sp4 .st-grid{grid-template-columns:1fr}.ourstory .sp4 .st-fig{justify-self:start;margin-bottom:0}}
