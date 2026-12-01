@@ -62,10 +62,11 @@ ${row("sp2",COPY.start,"seedlings","Illustration of seedlings growing in terraco
 ${row("sp4 flip",COPY.shop,"shop","Watercolor illustration of a brick shopfront",.6)}
 <section class="sp sp5"><div class="st-txt"><h2 class="rv">${COPY.end.title}</h2><p class="rv" style="--d:1">${COPY.end.text}</p><a class="st-cta rv" style="--d:2" href="#seeds">${COPY.end.cta}</a></div></section>`;
 $("#visit").before(wrap);
+wrap.querySelector(".sp4").id="hello";
 
 /* nav link */
 const sub=$(".sub"),a=document.createElement("a");a.href="#story";a.textContent="[ Our story ]";
-sub.insertBefore(a,[...sub.children].find(x=>x.getAttribute("href")==="#visit"));
+sub.insertBefore(a,[...sub.children].pop());
 
 /* play each chapter's entrance once when it comes into view */
 const panels=[...wrap.querySelectorAll(".sp")];

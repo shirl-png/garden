@@ -170,7 +170,7 @@ function viewer(p,gs){
 const sec=document.createElement("section");sec.className="shelf";sec.id="food";sec.dataset.set="food";
 $("#visit").before(sec);
 const sub=$(".sub"),a=document.createElement("a");a.href="#food";a.textContent="[ Plant food ]";
-sub.insertBefore(a,[...sub.children].find(x=>x.getAttribute("href")==="#visit"));
+sub.insertBefore(a,[...sub.children].pop());
 const sh=new Shelf(sec);shelves.push(sh);io.observe(sec);
 new IntersectionObserver(es=>es.forEach(e=>sh.inView=e.isIntersecting)).observe(sec);
 import(THREE_URL).then(m=>{THREE=m;sh.build();sh.measure()}).catch(e=>console.warn('3D bottles unavailable, using flat bottles',e));
