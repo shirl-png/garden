@@ -34,7 +34,7 @@ ${cream?`<details open><summary>How to use</summary><p>Apply a small amount to c
 <details><summary>Shipping and returns</summary><p>Free US shipping over $50. Made with care at 125 Orchard Street, New York.</p></details></div></div>
 <div class="sec"><h2>You may also like</h2></div><div class="rail">${P.filter(x=>x.type===p.type&&x.id!==p.id).slice(0,6).map(card).join("")}</div>`}
 
-const VIEWS={seeds:[["front","Front",0,0],["back","Back",0,180],["top","Top flap",-90,0],["bottom","Bottom flap",90,0],["seeds","The seeds"],["flat","Flat layout"]],cream:[["front","Front",0,0],["right","Right side",0,-90],["back","Back",0,180],["left","Left side",0,90],["top","Top",-90,0],["bottom","Bottom",90,0],["flat","Flat layout"]]};
+const VIEWS={seeds:[["front","Front",0,0],["back","Back",0,180],["seeds","The seeds"]],cream:[["front","Front",0,0],["right","Right side",0,-90],["back","Back",0,180],["left","Left side",0,90]]};
 const DIM={seeds:[523,700,3],cream:[208,474,177]};
 function viewer(p){const v=VIEWS[p.kind],im=k=>`url(${IMG[p.base+"-"+k]})`,s=p.kind==="seeds",bg=k=>`style="background-image:${im(k)}"`;
 const faces=`<div class="face f" ${bg("front")}></div><div class="face b" ${bg("back")}></div><div class="face r" ${s?"":bg("right")}></div><div class="face l" ${s?"":bg("left")}></div><div class="face t" ${bg("top")}></div><div class="face o" ${bg("bottom")}></div>`;
