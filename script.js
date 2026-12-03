@@ -1,261 +1,77 @@
-/* ---- DATA ----
-   Each product needs an id plus two images in /images:
-   seeds -> images/seeds/<id>-front.jpg and <id>-back.jpg
-   cream -> images/cream/<id>-front.jpg and <id>-back.jpg
-   Prices are placeholders. */
-const img=(folder,id,side)=>`images/${folder}/${id}-${side}.jpg`;
-const growing="Sunlight|6–8 hours of direct sun daily|Water|Keep soil consistently moist|Container|3–5 gallon pot with drainage|Growing time|About 60–75 days";
-const seed=(id,name,blurb)=>({set:"seed",id,name:name+" Seeds",tag:"50 pcs",price:4.5,photo:`images/seeds/${id}-seeds.png`,front:img("seeds",id,"front"),back:img("seeds",id,"back"),blurb,facts:growing});const creamBlurb="Designed to moisturize and soften dry hands after a day spent tending to your plants. A daily gardening essential, made for green thumbs and city growers alike.";
-const cf="Net weight|2 oz / 57 g|How to use|Massage a small amount into clean, dry hands|Key ingredients|Shea butter, aloe leaf juice, jojoba oil";
-const ING="Aqua (Water), Glycerin, Butyrospermum Parkii (Shea) Butter, Cetearyl Alcohol, Caprylic/Capric Triglyceride, Aloe Barbadensis Leaf Juice, Glyceryl Stearate, Ceteareth-20, Simmondsia Chinensis (Jojoba) Seed Oil, Panthenol, Tocopherol (Vitamin E), Allantoin, Phenoxyethanol, Ethylhexylglycerin, Parfum (Fragrance).";
-const DATA={
- seed:[seed("tomato","Cherry Tomato","Bring a little summer into your apartment with these sweet, juicy cherry tomatoes."),
-  seed("cucumber","Cucumber","Grow your own crisp, refreshing cucumbers without leaving the city."),
-  seed("carrot","Carrot","A little surprise grows beneath the surface. Sweet, colorful roots for your apartment garden."),
-  seed("asparagus","Asparagus","A rewarding addition for gardeners with a little extra space and patience."),
-  seed("pepper","Bell Pepper","Crisp peppers in shades of green, red, yellow, and orange."),
-  seed("basil","Basil","Bring fresh fragrance into your kitchen with this easy-to-grow herb."),
-  seed("flat-parsley","Flat Leaf Parsley","Bring a little flavor into your cooking with these aromatic leaves."),
-  seed("dill","Dill","Delicate, feathery, and full of fragrance. A little countryside charm for city living."),
-  seed("curly-parsley","Curly Leaf Parsley","Full of little green curls, this classic kitchen herb is as lovely to look at as it is to grow."),
-  seed("chive","Chive","Small but full of flavor, chives are a wonderful addition to your windowsill garden."),
-  seed("mint","Mint","Fresh, fragrant, and wonderfully easy to grow. A breath of fresh air for your apartment garden."),
-  seed("rosemary","Rosemary","Bring a little evergreen into your apartment with this fragrant Mediterranean herb.")],
- cream:[["strawberry","Strawberry"],["apple","Apple"],["blue-bloom","Blue Bloom"]]
-  .map(([id,v])=>({set:"cream",id,name:"Gardener’s Hand Cream",tag:v,price:18,front:img("cream",id,"front"),back:img("cream",id,"back"),sideR:img("cream",id,"side-right"),photo:img("cream",id,"photo"),detail:[`images/cream/${id}-tube-front.png`,`images/cream/${id}-tube-back.png`],sideL:img("cream",id,"side-left"),blurb:creamBlurb,facts:cf,ingr:ING}))
-};
-/* width / height of the front image for each shelf */
-const SPEC={seed:{r:980/1520},cream:{r:280/650}};
+const IMG=new Proxy({},{get:(_,k)=>"images/"+k+".jpg"});
+const G="Sunlight: 6\u20138 hours of direct sun daily. Water: keep soil consistently moist. Container: 3\u20135 gallon pot with drainage. Growing time: approximately 60\u201375 days. Best grown in a sunny spot with room to climb.";
+const S=(id,n,c,t)=>({id,name:n+" seeds",cat:c,type:"seeds",price:6,tag:t,sub:"50 pcs (0.25 g)",base:id,kind:"seeds"});
+const P=[
+S("cherry-tomato","Cherry tomato","vegetables","Bring a little summer into your apartment with these sweet, juicy cherry tomatoes."),
+S("cucumber","Cucumber","vegetables","Grow your own crisp, refreshing cucumbers without leaving the city."),
+S("carrot","Carrot","vegetables","A little surprise grows beneath the surface. These sweet, colorful roots are a lovely addition to your apartment garden."),
+S("asparagus","Asparagus","vegetables","A rewarding addition for gardeners with a little extra space and patience."),
+S("bell-pepper","Bell pepper","vegetables","Bell pepper plants grow beautiful, crisp peppers in shades of green, red, yellow and orange."),
+S("basil","Basil","herbs","Bring fresh fragrance into your kitchen with this easy-to-grow herb."),
+S("flat-leaf-parsley","Flat leaf parsley","herbs","Bring a little flavor into your cooking with these aromatic leaves."),
+S("dill","Dill","herbs","Delicate, feathery and full of fragrance, dill brings a little countryside charm to city living."),
+S("curly-parsley","Curly leaf parsley","herbs","Full of little green curls, this classic kitchen herb is as lovely to look at as it is to grow."),
+S("chive","Chive","herbs","Small but full of flavor, chives are a wonderful addition to your windowsill garden."),
+S("mint","Mint","herbs","Fresh, fragrant and wonderfully easy to grow, mint brings a breath of fresh air to your apartment garden."),
+S("rosemary","Rosemary","herbs","Bring a little evergreen into your apartment with this fragrant Mediterranean herb.")];
+[["forget-me-not","Forget-me-not"],["clover","Clover"],["strawberry","Strawberry"]].forEach(([id,n])=>P.push({id,name:"Gardener\u2019s hand cream, "+n,cat:"hand-cream",type:"cream",price:24,tag:"A daily gardening essential, made for green thumbs and city growers alike. Moisturizes and softens dry hands after a day spent tending to your plants.",sub:"Net wt. 2 oz / 57 g",base:"hc-"+id,kind:"cream"}));
+const $=s=>document.querySelector(s),app=$("#app");let cart=[];try{cart=JSON.parse(localStorage.getItem("gs-bag")||"[]")}catch(e){}
+const $$=n=>"$"+n.toFixed(0),by=id=>P.find(p=>p.id===id);
+const card=p=>`<a class="card" href="#${p.id}"><div class="im"><img src="${IMG[p.base+"-front"]}" alt="${p.name}, front"><img src="${IMG[p.base+"-back"]}" alt="" aria-hidden="true"></div><div class="t"><span>${p.name}</span><span>${$$(p.price)}</span></div></a>`;
+function head(t,d){return`<div class="top"><div><h1>${t}</h1><p>${d}</p></div></div>`}
+function list(f,t,d,filters){const items=P.filter(f);return head(t,d)+`<div class="tools" role="group" aria-label="Filter">${filters||""}<span style="margin-left:auto;color:var(--mute)">${items.length} items</span></div><div class="grid">${items.map(card).join("")}</div>`}
+function home(){return`<div class="hero"><a href="#seeds"><img src="${IMG["cherry-tomato-front"]}" alt="Cherry tomato seed packet"><div class="cap"><b>Seed packets</b><span>Shop seeds</span></div></a><a href="#hand-cream"><img src="${IMG["hc-forget-me-not-front"]}" alt="Gardener\u2019s hand cream box"><div class="cap"><b>Hand cream</b><span>Shop hand cream</span></div></a></div>
+<div class="intro"><p>Between the buildings, above the street, a little garden finds its feet.</p><p style="font-size:16px;font-family:var(--b);color:var(--mute)">Twelve vegetable and herb seed packets, and a hand cream for the hands that tend them. Made in New York City.</p></div>
+<div class="sec"><h2>Vegetables</h2><a class="link" href="#vegetables">View all</a></div><div class="rail">${P.filter(p=>p.cat==="vegetables").map(card).join("")}</div>
+<div class="edit"><img src="${IMG["cherry-tomato-back"]}" alt="Back of the cherry tomato packet with poem and growing guide" style="object-fit:contain;padding:30px;background:var(--tile)"><div><h3>A poem on every packet</h3><p style="color:var(--mute)">Open a packet and the back tells you how to grow it: sun, water, pot size and timing, with a short poem for each plant.</p><a class="btn" href="#cherry-tomato">See the cherry tomato packet</a></div></div>
+<div class="sec"><h2>Herbs</h2><a class="link" href="#herbs">View all</a></div><div class="rail">${P.filter(p=>p.cat==="herbs").map(card).join("")}</div>
+<div class="sec"><h2>Hand cream</h2><a class="link" href="#hand-cream">View all</a></div><div class="rail">${P.filter(p=>p.type==="cream").map(card).join("")}</div>`}
+function pdp(p){const cream=p.type==="cream";return`<div class="pdp">${viewer(p)}
+<div class="info"><div class="crumb"><a href="#home">Home</a> / <a href="#${cream?"hand-cream":"seeds"}">${cream?"Hand cream":"Seed packets"}</a></div><h1>${p.name}</h1><div class="price">${$$(p.price)}.00 <span style="color:var(--mute)">\u00a0${p.sub}</span></div>
+<p style="margin:0 0 22px">${p.tag}</p><div class="opts"><span class="link">Quantity</span><button id="m" aria-label="Fewer">\u2212</button><span id="qv">1</span><button id="pl" aria-label="More">+</button></div>
+<button class="btn solid" id="add" style="margin-bottom:26px">Add to bag</button>
+${cream?`<details open><summary>How to use</summary><p>Apply a small amount to clean, dry hands. Massage gently into skin, paying extra attention to dry areas, cuticles and knuckles. Reapply as needed throughout the day.</p></details><details><summary>Ingredients</summary><p>Aqua (Water), Glycerin, Butyrospermum Parkii (Shea) Butter, Cetearyl Alcohol, Caprylic/Capric Triglyceride, Aloe Barbadensis Leaf Juice, Glyceryl Stearate, Ceteareth-20, Simmondsia Chinensis (Jojoba) Seed Oil, Panthenol, Tocopherol (Vitamin E), Allantoin, Phenoxyethanol, Ethylhexylglycerin, Parfum (Fragrance).</p></details>`:`<details open><summary>Growing guide</summary><p>${G}</p></details><details><summary>In the packet</summary><p>50 seeds (0.25 g) in a kraft paper packet, with a poem and growing guide on the back.</p></details>`}
+<details><summary>Shipping and returns</summary><p>Free US shipping over $50. Made with care at 125 Orchard Street, New York.</p></details></div></div>
+<div class="sec"><h2>You may also like</h2></div><div class="rail">${P.filter(x=>x.type===p.type&&x.id!==p.id).slice(0,6).map(card).join("")}</div>`}
 
-let cart=0;
-/* ---- TUNING: change these to adjust the feel ---- */
-const SPINE_ANGLE=80;   // how far side packs turn away (deg)
-const SPINE_GAP=26;     // px between packs on the shelf
-const WHEEL_SPEED=.0035;// scroll sensitivity
-const EASE_SPEED=9;     // higher = snappier glide
-const $=(s,r=document)=>r.querySelector(s),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
-
-/* critically damped spring: smooth, no overshoot */
-function sd(o,k,t,st,dt){const v=k+"V",w=2/st,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),c=o[k]-t,tmp=((o[v]||0)+w*c)*dt;o[v]=((o[v]||0)-w*tmp)*e;o[k]=t+(c+tmp)*e}
-const pairs=s=>{const f=s.split("|"),o=[];for(let i=0;i<f.length;i+=2)o.push([f[i],f[i+1]]);return o};
-/* Builds one real 3D box: front, back, left side, right side. */
-function buildBox(p,spec,H){
-  const W=H*spec.r,T=p.set==="cream"?W*.864:Math.min(3.5,Math.max(2.5,W*.02));
-  const el=document.createElement("div");el.className="it";
-  el.style.cssText=`width:${W}px;height:${H}px;margin-left:${-W/2}px;transform-origin:50% 50% ${-T/2}px`;
-  const side=(c,src)=>`<div class="s ${c}" style="width:${T}px;${src?`background:url('${src}') center/100% 100%`:""}"></div>`;
-  el.innerHTML=`<div class="box" style="transform-origin:50% 50% ${-T/2}px">
-    <img class="f" src="${p.front}" alt="${p.name} (${p.tag})" draggable="false">
-    <img class="f" style="transform:translateZ(${-T}px) rotateY(180deg)" src="${p.back}" alt="" draggable="false">
-    ${side("l",p.sideL)}${side("r",p.sideR)}</div><div class="sh" style="height:${T}px"></div><div class="cs" style="transform:translateX(-50%) translateZ(${-T/2}px)"></div>`;
-  return{el,W,T,box:el.firstElementChild,fl:0,flip:0,h:0};
-}
-
-class Shelf{
-  constructor(el){
-    this.el=el;this.k=el.dataset.set;this.list=DATA[this.k];this.n=this.list.length;
-    this.hero=this.k==="seed";this.pos=0;this.target=0;this.rv=0;this.rvT=0;this.hov=-1;this.cur=-1;this.moved=false;
-    el.innerHTML=`<div class="titles"></div><div class="stage"><div class="floor"></div><div class="items"></div>
-      <div class="pills"><button data-a="d">+ Details +</button><button data-a="flip">+ Turn over +</button></div></div>
-      <div class="foot"><span class="small"><span class="arrows"><button data-a="prev" aria-label="Previous">←</button><button data-a="next" aria-label="Next">→</button></span> <span class="curname"></span></span>
-      <span class="small"><span class="price"></span><button data-a="add">Add to basket [+]</button><button data-a="d">View details [+]</button></span></div>`;
-    this.items=$(".items",el);this.titles=$(".titles",el);this.stage=$(".stage",el);
-    this.ts=this.list.map(p=>{const s=document.createElement("span");s.className="ti";s.innerHTML=`${p.name}<sup>(${p.tag})</sup>`;this.titles.appendChild(s);return s});
-    this.build();this.measure();
-    el.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
-      if(a==="prev")this.go(Math.round(this.target)-1);else if(a==="next")this.go(Math.round(this.target)+1);
-      else if(a==="d")openP(this.list[Math.round(this.target)]);
-      else if(a==="flip"){const o=this.o[Math.round(this.target)];o.fl=1-o.fl}
-      else if(a==="add")addCart(this.list[Math.round(this.target)],1)});
-    /* wheel: glides continuously, then settles on the nearest pack. At either end it lets the page scroll on. */
-    let idle,burst=null;
-    this.stage.addEventListener("wheel",e=>{
-      const dl=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
-      if(burst===null&&((this.target<=0&&dl<0)||(this.target>=this.n-1&&dl>0)))return;
-      e.preventDefault();if(burst===null)burst={s:this.target,d:Math.sign(dl)};
-      this.target=clamp(this.target+dl*WHEEL_SPEED,0,this.n-1);
-      clearTimeout(idle);idle=setTimeout(()=>{const m=Math.abs(this.target-burst.s)<.5?burst.s+burst.d:this.target;burst=null;this.go(Math.round(m))},130);
-    },{passive:false});
-    /* drag / swipe */
-    let dr=null;
-    this.stage.addEventListener("pointerdown",e=>{dr={x:e.clientX,t:this.target};this.moved=false});
-    addEventListener("pointermove",e=>{if(!dr)return;const dx=e.clientX-dr.x;if(Math.abs(dx)>6)this.moved=true;
-      if(this.moved)this.target=clamp(dr.t-dx/(this.o[0].W*.9),-.25,this.n-.75)});
-    addEventListener("pointerup",()=>{if(!dr)return;dr=null;if(this.moved){this.go(Math.round(this.target));setTimeout(()=>this.moved=false,40)}});
-  }
-  build(){
-    this.items.innerHTML="";const H=Math.min(innerHeight*.5,560);
-    this.o=this.list.map((p,i)=>{const b=buildBox(p,SPEC[this.k],H);
-      b.el.onmouseenter=()=>this.hov=i;b.el.onmouseleave=()=>{if(this.hov===i)this.hov=-1};
-      b.el.onclick=()=>{if(this.moved)return;if(i!==Math.round(this.target))this.go(i);else b.fl=1-b.fl};
-      this.items.appendChild(b.el);return b});
-  }
-  measure(){this.tw=this.ts.map(t=>t.offsetWidth);this.c=[0];for(let i=1;i<this.n;i++)this.c[i]=this.c[i-1]+this.tw[i-1]/2+90+this.tw[i]/2}
-  go(i){this.target=clamp(i,0,this.n-1);this.o.forEach((b,j)=>{if(j!==this.target)b.fl=0})}
-  tick(dt){
-    const k=1-Math.exp(-dt*EASE_SPEED),kh=1-Math.exp(-dt*12),kf=1-Math.exp(-dt*6);
-    sd(this,"pos",this.target,3.2/EASE_SPEED,dt);sd(this,"rv",this.rvT,1.1,dt);
-    const rad=SPINE_ANGLE*Math.PI/180;
-    this.o.forEach((b,i)=>{
-      const d=i-this.pos,ad=Math.abs(d),s=Math.sign(d),m=ease(Math.min(ad,1));
-      sd(b,"h",this.hov===i&&ad>.05?1:0,.18,dt);sd(b,"flip",b.fl,.45,dt);
-      const spine=b.T*Math.sin(rad)+b.W*Math.cos(rad);
-      const x=s*(m*(b.W/2+spine/2+SPINE_GAP)+Math.max(ad-1,0)*(spine+SPINE_GAP));
-      const rot=s*m*(SPINE_ANGLE-b.h*22);
-      const rr=0,z=(1-m)*110-m*60+b.h*60+b.flip*130-Math.max(ad-1,0)*10-rr*900;
-      b.el.style.transform=`translate3d(${x}px,${rr*40}px,${z}px) rotateY(${rot}deg) scale(${1+b.flip*.05})`;
-      b.box.style.transform=`rotateY(${b.flip*180}deg)`;
-      b.el.style.setProperty("--br",1-m*.2+b.h*.12);
-      b.el.style.visibility=ad>6||rr>.985||(this.hero&&i===0&&!landed)?"hidden":"visible";
-    });
-    const f=clamp(Math.floor(this.pos),0,this.n-1),g=Math.min(f+1,this.n-1),fr=clamp(this.pos-f,0,1);
-    const ca=lerp(this.c[f],this.c[g],fr);
-    this.ts.forEach((t,i)=>{const ad=Math.abs(i-this.pos);
-      t.style.transform=`translateX(${this.c[i]-ca-this.tw[i]/2}px)`;t.style.opacity=ad>3?0:1-.72*Math.min(ad,1);t.classList.toggle("fade",ad>.5)});
-    const idx=clamp(Math.round(this.pos),0,this.n-1);
-    if(idx!==this.cur){this.cur=idx;const p=this.list[idx];$(".curname",this.el).textContent=`${p.name} (${p.tag})`;$(".price",this.el).textContent=`$${p.price.toFixed(2)}`}
-  }
-}
-
-/* ---- Intro: the tomato packet floats in the hero, then falls onto the seed shelf as you scroll ---- */
-const intro=$(".intro"),fly=$("#fly");
-let ib=null,mx=0,my=0,smx=0,smy=0,landed=false,Hi=1;const t0=performance.now()/1000;
-function buildIntro(){fly.innerHTML="";Hi=Math.min(innerHeight*.62,600);ib=buildBox(DATA.seed[0],SPEC.seed,Hi);
-  ib.el.style.cssText+=`;left:50%;top:50%;bottom:auto;margin-top:${-Hi/2}px`;ib.el.onclick=()=>{ib.fl=1-ib.fl};fly.appendChild(ib.el)}
-addEventListener("mousemove",e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1});
-/* where the first pack of the seed shelf sits on screen once the shelf is snapped into view */
-function heroTarget(){
-  const st=shelves[0].stage,H=shelves[0].o[0].el.offsetHeight,sH=st.offsetHeight,s=2400/(2400-110);
-  return{x:st.offsetLeft+st.offsetWidth/2,y:st.offsetTop+sH/2+(sH*.83-H/2-sH/2)*s,s:H/Hi*s};
-}
-function introTick(t,dt){
-  smx+=(mx-smx)*(1-Math.exp(-dt*4));smy+=(my-smy)*(1-Math.exp(-dt*4));
-  const ih=intro.offsetHeight,cw=fly.clientWidth,ch=fly.clientHeight,p=clamp(scrollY/ih,0,1);
-  const e=ease(clamp((t-t0)/2,0,1)),f=ease(p),r=ease(clamp(p*1.3,0,1));
-  const nl=p>=.999;if(landed&&!nl)shelves[0].go(0);landed=nl;       /* hand over to the real shelf pack */
-  ib.el.style.visibility=landed?"hidden":"visible";
-  ib.el.style.pointerEvents=p<.02?"auto":"none";
-  if(p>.25)ib.fl=0;sd(ib,"flip",ib.fl,.45,dt);
-  const g=heroTarget(),bob=Math.sin(t*1.3)*7*e*(1-p);
-  const x=lerp(cw/2,g.x,f)-cw/2,y=lerp(90+(ih-160)/2+bob,g.y,f)-ch/2;
-  const ry=lerp(lerp(105,-24,e)+smx*18,0,r),rx=lerp(-smy*6,0,r)+Math.sin(p*Math.PI)*8;
-  const z=lerp(lerp(-500,60,e),0,f)+ib.flip*100*(1-f),sc=lerp(lerp(.7,1,e),g.s,f);
-  ib.el.style.transform=`translate(${x}px,${y}px) perspective(2400px) translateZ(${z}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`;
-  ib.box.style.transform=`rotateY(${ib.flip*180}deg)`;
-  ib.el.style.setProperty("--cs",f);
-  fx.hero(cw/2+x,ch/2+y,sc,ry,dt,p);
-}
-
-/* ---- Seeds that spill out of the packet while it falls, then rest on the shelf floor ---- */
-const fx=(()=>{
-  const cv=$("#seedfx"),c=cv.getContext("2d"),S=[],reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
-  const GRAVITY=1700,   // px/s² how fast seeds drop
-        RATE=70,        // max seeds per second while the packet moves
-        MAXSEEDS=240;   // pile size cap
-  let dpr=1,pcx=null,pcy=null,psy=null,acc=0;
-  const size=()=>{dpr=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr};
-  size();addEventListener("resize",size);
-  const R=(a,b)=>a+Math.random()*(b-a);
-  /* y of the shelf floor (where pack bottoms stand), in viewport px; follows the page scroll */
-  const floorY=()=>{const sh=shelves[0],st=sh.stage,sH=st.offsetHeight,s=2400/(2400-110);
-    return sh.el.offsetTop-scrollY+st.offsetTop+sH/2+(sH*.83-sH/2)*s};
-  function spawn(cx,cy,sc,ry,vx,vy){
-    const halfW=Hi*SPEC.seed.r*sc/2*Math.max(.3,Math.abs(Math.cos(ry*Math.PI/180)));
-    const side=R(-.85,.85);
-    S.push({x:cx+side*halfW,y:cy-Hi*sc/2+8*sc,vx:side*R(70,230)+R(-35,35)+vx*.4,vy:-R(60,240)+vy*.25,
-      a:R(0,6.28),sp:R(-9,9),ph:R(0,6.28),pf:R(5,11),sz:R(9,14)*Hi/600,off:R(6,44),b:0,st:0});
-    if(S.length>MAXSEEDS)S.splice(0,S.length-MAXSEEDS);
-  }
-  return{
-    /* called every frame by introTick with the packet's on-screen centre, scale and turn */
-    hero(cx,cy,sc,ry,dt,p){
-      if(psy===null){pcx=cx;psy=scrollY}
-      const vx=(cx-pcx)/dt,vs=(scrollY-psy)/dt;pcx=cx;psy=scrollY;
-      if(reduce||landed||p<.02||!(dt>0))return;
-      /* the page scrolling is the packet "dropping" toward the shelf: the faster the scroll, the more seeds shake loose */
-      acc+=clamp((Math.abs(vs)-150)/900,0,1)*RATE*(.5+.7*p)*dt;
-      while(acc>=1){acc--;spawn(cx,cy,sc,ry,vx,Math.abs(vs)*.5)}
-    },
-    draw(dt){
-      c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
-      if(!S.length)return;
-      c.setTransform(dpr,0,0,dpr,0,0);
-      const fl=floorY();
-      for(let i=S.length-1;i>=0;i--){const q=S[i];
-        if(q.st===0){
-          q.vy+=GRAVITY*dt;q.vx*=Math.exp(-1.1*dt);q.ph+=q.pf*dt;
-          q.x+=(q.vx+Math.sin(q.ph)*26)*dt;q.y+=q.vy*dt;q.a+=q.sp*dt;
-          if(q.y>=fl+q.off&&q.vy>0){
-            if(!q.b&&q.vy>220){q.y=fl+q.off;q.vy*=-.26;q.vx*=.55;q.sp*=.4;q.b=1}
-            else{q.st=1;q.sp=0}
-          }
-        }
-        if(q.st===1)q.y=fl+q.off;
-        if(q.y>innerHeight+80||q.y<-80){S.splice(i,1);continue}
-        const rest=q.st===1,sx=.45+.55*Math.abs(Math.cos(q.ph)),L=q.sz;
-        c.save();c.translate(q.x,q.y);
-        if(rest){c.fillStyle="rgba(20,25,15,.16)";c.beginPath();c.ellipse(.8,1.6,L*.52,L*.2,q.a,0,6.283);c.fill()}
-        if(rest){c.scale(1,.5);c.rotate(q.a)}else{c.rotate(q.a);c.scale(sx,1)}
-        if(!rest){c.save();c.rotate(-q.a);c.fillStyle="rgba(20,25,15,.22)";c.beginPath();c.ellipse(1.5,3,L*.5*sx,L*.34,q.a,0,6.283);c.fill();c.restore()}
-        c.fillStyle="#e2c47c";c.strokeStyle="rgba(92,64,22,.75)";c.lineWidth=1;
-        c.beginPath();c.ellipse(0,0,L*.5,L*.34,0,0,6.283);c.fill();c.stroke();
-        c.fillStyle="rgba(255,248,225,.65)";c.beginPath();c.ellipse(L*.08,-L*.1,L*.22,L*.09,0,0,6.283);c.fill();
-        c.fillStyle="rgba(110,76,28,.55)";c.beginPath();c.ellipse(-L*.34,0,L*.08,L*.08,0,0,6.283);c.fill();
-        c.restore();
-      }
-    }
-  };
-})();
-
-/* ---- Boot ---- */
-const shelves=[...document.querySelectorAll(".shelf")].map(e=>new Shelf(e));
-buildIntro();
-let last=performance.now();
-(function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;shelves.forEach(s=>s.tick(dt));introTick(now/1000,dt);fx.draw(dt);requestAnimationFrame(frame)})(last);
-addEventListener("resize",()=>{shelves.forEach(s=>{s.build();s.measure()});buildIntro()});
-document.fonts&&document.fonts.ready.then(()=>shelves.forEach(s=>s.measure()));
-
-/* keyboard + nav highlight */
-let active=shelves[0];
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){active=shelves.find(s=>s.el===e.target)||active;active.rvT=1;
-  document.querySelectorAll(".sub a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id))}}),{threshold:.6});
-shelves.forEach(s=>io.observe(s.el));
-addEventListener("keydown",e=>{if(e.key==="Escape")closeP();if(document.body.classList.contains("open"))return;
-  const a=Math.round(active.target);
-  if(e.key==="ArrowRight")active.go(a+1);if(e.key==="ArrowLeft")active.go(a-1);
-  if(e.key==="Enter"){const o=active.o[a];o.fl=1-o.fl}});
-
-/* drawer + basket */
-const body=document.body,dBody=$("#dBody"),drawer=$("#drawer");
-function openP(p){
-  const c=p.set==="cream",rows=pairs(p.facts).map(([k,v])=>`<li><span>${k}</span><span>${v}</span></li>`).join("");
-const views = c
-  ? [{n:"Tubes",im:p.detail}]
-  : [
-      {n:"Seeds",im:[p.photo]},
-      {n:"Packet",im:[p.front,p.back]}
-    ];
-
-if(c)views.push({n:"Box",im:[p.front,p.back]});
-if(c)views.push({n:"Photo",im:[p.photo],opt:1});
-  dBody.innerHTML=`<div class="dg"><div class="gal"><div class="gstage"></div><div class="tabs"></div></div>
-  <div class="info"><span class="small">${c?"Hand care":"Seeds"} (${p.tag})</span><h3>${p.name}</h3><div class="price2">$${p.price.toFixed(2)}</div><p class="lede">${p.blurb}</p>
-  <div class="buy"><span class="qty"><button aria-label="Fewer">−</button><output>1</output><button aria-label="More">+</button></span><button class="go" id="add">Add to basket</button></div>
-  <h4 class="sec">${c?"Details":"Growing guide"}</h4><ul class="facts">${rows}</ul>
-  ${p.ingr?`<h4 class="sec">Ingredients</h4><p class="ingr">${p.ingr}</p>`:""}</div></div>`;
-  [...dBody.querySelectorAll(".info>*")].forEach((e,i)=>e.style.setProperty("--i",i));
-  const gs=$(".gstage",dBody),tabs=$(".tabs",dBody);
-  const show=(v,btn)=>{gs.style.animation="none";void gs.offsetWidth;gs.style.animation="";gs.className="gstage "+(v.n==="Tubes"?"tubes":!c?"seed-gallery":v.im.length===1?"one":"");
-    gs.innerHTML=v.im.map(s=>`<img src="${s}" alt="${p.name}">`).join("");[...tabs.children].forEach(x=>x.classList.toggle("on",x===btn))};
-  const tab=v=>{const x=document.createElement("button");x.textContent=v.n;x.onclick=()=>show(v,x);tabs.appendChild(x);return x};
-  views.forEach((v,i)=>{if(!v.opt){const x=tab(v);if(!i)show(v,x)}else{const im=new Image();im.onload=()=>tab(v);im.src=v.im[0]}});
-  let q=1;const out=$("output",dBody),bt=dBody.querySelectorAll(".qty button");
-  bt[0].onclick=()=>{q=Math.max(1,q-1);out.textContent=q};bt[1].onclick=()=>{q++;out.textContent=q};
-  $("#add").onclick=()=>{addCart(p,q);closeP()};
-  body.classList.add("open");drawer.setAttribute("aria-hidden","false");$("#close").focus();
-}
-function closeP(){body.classList.remove("open");drawer.setAttribute("aria-hidden","true")}
-function addCart(p,n){cart+=n;const cb=$("#cartBtn");cb.classList.remove("bump");void cb.offsetWidth;cb.classList.add("bump");$("#count").textContent=cart;toast(`${p.name} (${p.tag}) added to your basket`)}
-$("#close").onclick=closeP;$("#scrim").onclick=closeP;
-$("#cartBtn").onclick=()=>toast(cart?`${cart} item${cart>1?"s":""} in your basket`:"Your basket is empty");
-function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),2400)}
+const VIEWS={seeds:[["front","Front",0,0],["back","Back",0,180],["top","Top flap",-90,0],["bottom","Bottom flap",90,0],["flat","Flat layout"]],cream:[["front","Front",0,0],["right","Right side",0,-90],["back","Back",0,180],["left","Left side",0,90],["top","Top",-90,0],["bottom","Bottom",90,0],["flat","Flat layout"]]};
+const DIM={seeds:[523,700,64],cream:[208,474,177]};
+function viewer(p){const v=VIEWS[p.kind],im=k=>`url(${IMG[p.base+"-"+k]})`,s=p.kind==="seeds",bg=k=>`style="background-image:${im(k)}"`;
+const faces=`<div class="face f" ${bg("front")}></div><div class="face b" ${bg("back")}></div><div class="face r" ${s?"":bg("right")}></div><div class="face l" ${s?"":bg("left")}></div><div class="face t" ${bg("top")}></div><div class="face o" ${bg("bottom")}></div>`;
+return`<div class="left"><div class="viewer" id="vw"><div class="stage" id="st" tabindex="0" aria-label="${p.name} 3D view. Drag or use arrow keys to rotate."><div class="cube" id="cb">${faces}</div></div><img class="flat" id="fl" src="${IMG[p.base+"-flat"]}" alt="${p.name}, flat layout"><div class="hint">Drag to rotate</div></div>
+<div class="thumbs" id="th">${v.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===0}" aria-label="${x[1]}"><img src="${IMG[p.base+"-"+x[0]]}" alt=""><span>${x[1]}</span></button>`).join("")}</div></div>`}
+function initViewer(p){const st=$("#st"),cb=$("#cb"),vw=$("#vw"),th=[...document.querySelectorAll("#th button")],v=VIEWS[p.kind],[W,H,D]=DIM[p.kind];let rx=-8,ry=-30,drag=null;
+function size(){const hh=Math.min(st.clientHeight*.78,620),k=Math.min(hh/H,(st.clientWidth*.7)/Math.max(W,D*1.2));cb.style.setProperty("--w",W*k+"px");cb.style.setProperty("--h",H*k+"px");cb.style.setProperty("--d",D*k+"px")}
+function ap(){cb.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`}
+function mark(i){th.forEach((b,j)=>b.setAttribute("aria-pressed",j===i))}
+function go(i){const x=v[i];mark(i);if(x[0]==="flat"){vw.classList.add("isflat");return}vw.classList.remove("isflat");requestAnimationFrame(size);rx=x[2];ry=x[3]+Math.round((ry-x[3])/360)*360;ap()}
+th.forEach(b=>b.onclick=()=>go(+b.dataset.i));
+st.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};st.classList.add("drag");st.setPointerCapture(e.pointerId)});
+st.addEventListener("pointermove",e=>{if(!drag)return;ry+=(e.clientX-drag.x)*.45;rx=Math.max(-90,Math.min(90,rx-(e.clientY-drag.y)*.45));drag={x:e.clientX,y:e.clientY};mark(-1);ap()});
+const end=()=>{drag=null;st.classList.remove("drag")};st.addEventListener("pointerup",end);st.addEventListener("pointercancel",end);
+st.addEventListener("keydown",e=>{const d={ArrowLeft:[0,-30],ArrowRight:[0,30],ArrowUp:[-30,0],ArrowDown:[30,0]}[e.key];if(d){e.preventDefault();rx=Math.max(-90,Math.min(90,rx+d[0]));ry+=d[1];mark(-1);ap()}});
+addEventListener("resize",size);size();ap();setTimeout(()=>{rx=0;ry=0;ap()},60)}
+const seg=(k,v,l)=>`<button aria-pressed="${k===v}" onclick="location.hash='${v}'">${l}</button>`;
+const V={home,
+seeds:()=>list(p=>p.type==="seeds","Seed packets","Twelve vegetables and herbs, 50 seeds each.",["seeds","vegetables","herbs"].map((v,i)=>seg("seeds",v,["All","Vegetables","Herbs"][i])).join("")),
+vegetables:()=>list(p=>p.cat==="vegetables","Vegetables","Tomato, cucumber, carrot, asparagus and bell pepper.",["seeds","vegetables","herbs"].map((v,i)=>seg("vegetables",v,["All","Vegetables","Herbs"][i])).join("")),
+herbs:()=>list(p=>p.cat==="herbs","Herbs","For the windowsill: basil, parsley, dill, chive, mint and rosemary.",["seeds","vegetables","herbs"].map((v,i)=>seg("herbs",v,["All","Vegetables","Herbs"][i])).join("")),
+"hand-cream":()=>list(p=>p.type==="cream","Hand cream","Gardener\u2019s hand cream, 2 oz. For hard working hands."),
+shop:()=>list(()=>true,"Shop all","Seed packets and hand cream.")};
+let q=1;
+function route(){const h=(location.hash||"#home").slice(1);const p=by(h);closeAll();
+app.innerHTML=p?pdp(p):(V[h]||home)();window.scrollTo(0,0);document.title=(p?p.name:"The Garden Store")+(p?" | The Garden Store":"");
+if(p){initViewer(p);q=1;$("#m").onclick=()=>{q=Math.max(1,q-1);$("#qv").textContent=q};$("#pl").onclick=()=>{q++;$("#qv").textContent=q};$("#add").onclick=()=>{add(p.id,q);open("bag")}}}
+function save(){try{localStorage.setItem("gs-bag",JSON.stringify(cart))}catch(e){}render()}
+function add(id,n){const l=cart.find(c=>c.id===id);l?l.n+=n:cart.push({id,n});save()}
+function render(){const c=cart.reduce((a,l)=>a+l.n,0);$("#cn").textContent=c;$("#sub").textContent=$$(cart.reduce((a,l)=>a+l.n*by(l.id).price,0));
+$("#lines").innerHTML=cart.length?cart.map(l=>{const p=by(l.id);return`<div class="line"><div class="im"><img src="${IMG[p.base+"-front"]}" alt=""></div><div><div style="display:flex;justify-content:space-between"><span>${p.name}</span><span>${$$(p.price*l.n)}</span></div><small>${p.sub}</small><div class="q"><button data-d="${l.id}" aria-label="Fewer">\u2212</button>${l.n}<button data-u="${l.id}" aria-label="More">+</button><button class="link" data-r="${l.id}" style="margin-left:auto">Remove</button></div></div></div>`}).join(""):`<p class="empty">Your bag is empty.</p><a class="btn" href="#shop">Shop all</a>`}
+$("#lines").onclick=e=>{const t=e.target,d=t.dataset;if(d.u)cart.find(c=>c.id===d.u).n++;else if(d.d){const l=cart.find(c=>c.id===d.d);l.n--;if(l.n<1)cart=cart.filter(c=>c!==l)}else if(d.r)cart=cart.filter(c=>c.id!==d.r);else return;save()};
+function open(id){$("#"+id).classList.add("on");$("#veil").classList.add("on")}
+function closeAll(){document.querySelectorAll(".drawer").forEach(d=>d.classList.remove("on"));$("#veil").classList.remove("on")}
+$("#mb").onclick=()=>open("menu");$("#bb").onclick=()=>open("bag");$("#veil").onclick=closeAll;document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeAll);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2600)}
+$("#co").onclick=()=>toast(cart.length?"This is a demo store. Checkout is not connected.":"Add an item to your bag first.");
+$("#sg").onclick=()=>{const v=$("#em");if(/\S+@\S+\.\S+/.test(v.value)){toast("Thanks, you are signed up.");v.value=""}else toast("Enter a valid email address.")};
+addEventListener("hashchange",route);render();route();

@@ -2,41 +2,33 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Garden Store</title>
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-
-<header class="top">
-  <div class="bar"><a class="brand" href="#top">The Garden Store</a><button class="small" id="cartBtn">[ Basket <span id="count">0</span> ]</button></div>
-  <nav class="sub small"><a href="#seeds" class="on">[ Seeds ]</a><a href="#cream">[ Hand cream ]</a><a href="#hello">[ Visit ]</a></nav>
+<div class="bar">Free shipping on orders over $50 in the United States</div>
+<header>
+<button class="link" id="mb" aria-label="Open menu">Menu</button>
+<a href="#home" class="logo" aria-label="The Garden Store, home">The<br>Garden<br>Store</a>
+<div class="r"><a class="link" href="#seeds">Seeds</a><button class="link" id="bb" aria-label="Open bag">Bag (<span id="cn">0</span>)</button></div>
 </header>
-
-<section class="intro" id="top">
-  <h1 class="lead">Grow something between the buildings</h1>
-  <div class="hstage" aria-label="Cherry tomato seed packet"></div>
-  <div class="foot"><span class="small">Seeds, hand care &amp; plant food</span><a class="small" href="#seeds">Enter[↓]</a></div>
-</section>
-<section class="shelf" id="seeds" data-set="seed"></section>
-<section class="shelf" id="cream" data-set="cream"></section>
-
-<footer class="end" id="visit">
-  <h2>Made with care in NYC</h2>
-  <p>The Garden Store<br>125 Orchard Street<br>New York, NY 10002<br><a href="mailto:help@thegardenstore.com">help@thegardenstore.com</a></p>
-</footer>
-
-<div class="fly" id="fly" aria-hidden="true"></div>
-<canvas class="seedfx" id="seedfx" aria-hidden="true"></canvas>
-<div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" aria-hidden="true"><button class="small" id="close">[ Close ]</button><div id="dBody"></div></aside>
+<div class="veil" id="veil"></div>
+<aside class="drawer" id="menu" aria-label="Menu"><div class="dh"><span class="link">Menu</span><button class="link" data-close>Close</button></div>
+<nav><a href="#home">Home</a><a href="#seeds">Seed packets</a><a href="#vegetables">Vegetables</a><a href="#herbs">Herbs</a><a href="#hand-cream">Hand cream</a><a href="#shop">Shop all</a></nav>
+<div class="sub"><span>125 Orchard Street, New York, NY 10002</span><a href="mailto:help@thegardenstore.com">help@thegardenstore.com</a></div></aside>
+<aside class="drawer" id="bag" aria-label="Shopping bag"><div class="dh"><span class="link">Bag</span><button class="link" data-close>Close</button></div><div id="lines"></div>
+<div class="sum"><div><span>Subtotal</span><span id="sub">$0</span></div><button class="btn solid" id="co">Checkout</button></div></aside>
+<main id="app"></main>
+<section class="news"><div><h3>Letters from the windowsill</h3><span style="color:var(--mute)">Planting dates and new packets, a few times a season.</span></div><div class="f"><input type="email" id="em" placeholder="Email address" aria-label="Email address"><button class="link" id="sg">Sign up</button></div></section>
+<footer><div><p class="big">The Garden<br>Store</p></div>
+<div><h4>Shop</h4><a href="#seeds">Seed packets</a><a href="#hand-cream">Hand cream</a><a href="#shop">Shop all</a></div>
+<div><h4>Help</h4><a href="mailto:help@thegardenstore.com">help@thegardenstore.com</a><a href="#home">Shipping</a><a href="#home">Returns</a></div>
+<div><h4>Visit</h4><p>125 Orchard Street<br>New York, NY 10002</p><p>Made with care in NYC</p></div></footer>
 <div class="toast" id="toast" role="status"></div>
-
-<script src="script.js" defer></script>
-<script src="food.js" defer></script>
-<script src="story.js" defer></script>
-<script src="scene.js" defer></script>
-<script src="theme.js" defer></script>
+<script src="script.js"></script>
 </body>
 </html>
