@@ -10,9 +10,7 @@
     src: local("P22 Morris Golden"),local("P22MorrisGolden"),url("fonts/P22MorrisGolden.woff2") format("woff2"),url("fonts/P22MorrisGolden.otf") format("opentype")
 }
 
-:root{--bg:#fff;--fg:#111;--mute:#6f6a62;--line:#dcd8d0;--kraft:#d9c7ac;--tile:#ece3d3;--h:"P22 Morris Golden","IM Fell English",Georgia,serif;--b:"Myriad Pro","Myriad Pro Regular","Source Sans 3",Helvetica,Arial,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121110;--fg:#f2eee6;--mute:#a39c90;--line:#34312c;--tile:#2a2620;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#121110;--fg:#f2eee6;--mute:#a39c90;--line:#34312c;--tile:#2a2620;color-scheme:dark}
+:root{--bg:#fff;--fg:#111;--mute:#6f6a62;--line:#dcd8d0;--kraft:#d9c7ac;--tile:#fff;--h:"P22 Morris Golden","IM Fell English",Georgia,serif;--b:"Myriad Pro","Myriad Pro Regular","Source Sans 3",Helvetica,Arial,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 html{height:100%;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
 *,*:before,*:after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--fg);font:300 14px/1.6 var(--b);-webkit-font-smoothing:antialiased}
@@ -130,3 +128,4 @@ footer .big{font:400 22px/1 var(--h);color:var(--fg);text-transform:uppercase}
 @media(prefers-reduced-motion:reduce){.cube{transition:none}}
 .thumbs span{background:var(--tile);bottom:0;padding:2px 0 3px}
 .thumbs img{padding:6px 6px 22px}
+.thumbs button{border:1px solid var(--line);border-bottom-width:2px}.thumbs button[aria-pressed=true]{border-color:var(--line);border-bottom-color:var(--fg)}.viewer{border-bottom:1px solid var(--line)}.packshot{margin:12px 0 0;width:100%;max-width:260px;border:1px solid var(--line)}
