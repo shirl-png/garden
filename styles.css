@@ -129,3 +129,4 @@ footer .big{font:400 22px/1 var(--h);color:var(--fg);text-transform:uppercase}
 .thumbs span{background:var(--tile);bottom:0;padding:2px 0 3px}
 .thumbs img{padding:6px 6px 22px}
 .thumbs button{border:1px solid var(--line);border-bottom-width:2px}.thumbs button[aria-pressed=true]{border-color:var(--line);border-bottom-color:var(--fg)}.viewer{border-bottom:1px solid var(--line)}.packshot{margin:12px 0 0;width:100%;max-width:260px;border:1px solid var(--line)}
+.flat.sm{padding:28%}
