@@ -57,7 +57,13 @@ seeds:()=>list(p=>p.type==="seeds","Seed packets","Twelve vegetables and herbs, 
 vegetables:()=>list(p=>p.cat==="vegetables","Vegetables","Tomato, cucumber, carrot, asparagus and bell pepper.",["seeds","vegetables","herbs"].map((v,i)=>seg("vegetables",v,["All","Vegetables","Herbs"][i])).join("")),
 herbs:()=>list(p=>p.cat==="herbs","Herbs","For the windowsill: basil, parsley, dill, chive, mint and rosemary.",["seeds","vegetables","herbs"].map((v,i)=>seg("herbs",v,["All","Vegetables","Herbs"][i])).join("")),
 "hand-cream":()=>list(p=>p.type==="cream","Hand cream","Gardener\u2019s hand cream, 2 oz. For hard working hands."),
-shop:()=>list(()=>true,"Shop all","Seed packets and hand cream.")};
+shop:()=>list(()=>true,"Shop all","Seed packets and hand cream."),
+"our-story":()=>head("Our story","A small garden shop at 125 Orchard Street, New York.")+`
+<div class="intro"><p>Between the buildings, above the street, a little garden finds its feet.</p>
+<p style="font-size:16px;font-family:var(--b);color:var(--mute)">The Garden Store is for people who grow things in apartments. No backyard needed: a sunny window, a pot of soil and a little patience is enough.</p></div>
+<div class="edit"><img src="${IMG["cherry-tomato-back"]}" alt="Back of a seed packet with a poem and growing guide" style="object-fit:contain;padding:30px;background:var(--tile)"><div><h3>Seeds for small spaces</h3><p style="color:var(--mute)">Twelve vegetables and herbs, 50 seeds to a packet. Each packet comes with a growing guide for pots and windowsills, and a short poem about the plant inside.</p><a class="btn" href="#seeds">Shop seed packets</a></div></div>
+<div class="edit" style="grid-template-columns:1fr 1.2fr;margin-top:2px"><div><h3>Made with care in NYC</h3><p style="color:var(--mute)">Gardening is rewarding, but it can be tough on your hands. Our hand cream is made in New York City for the gardeners who make the city a little greener.</p><a class="btn" href="#hand-cream">Shop hand cream</a></div><img src="${IMG["hc-forget-me-not-right"]}" alt="Side of the hand cream box reading Made with care in NYC" style="object-fit:contain;padding:30px;background:var(--tile)"></div>
+<div class="intro"><p style="font-size:20px">125 Orchard Street<br>New York, NY 10002</p><a class="link" href="mailto:help@thegardenstore.com">help@thegardenstore.com</a></div>`};
 let q=1;
 function route(){const h=(location.hash||"#home").slice(1);const p=by(h);closeAll();
 app.innerHTML=p?pdp(p):(V[h]||home)();window.scrollTo(0,0);document.title=(p?p.name:"The Garden Store")+(p?" | The Garden Store":"");
